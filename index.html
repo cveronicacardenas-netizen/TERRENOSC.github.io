@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terrenos Cuenca · Statistics Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root{
+  --bg:#f4f7fb;
+  --surface:#ffffff;
+  --surface-alt:#f8fafc;
+  --ink:#0f172a;
+  --ink-soft:#334155;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --accent:#2563eb;
+  --accent-2:#0ea5e9;
+  --accent-3:#10b981;
+  --accent-soft:#eff6ff;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03);
+  --shadow-md:0 10px 25px -5px rgba(15,23,42,.07),0 4px 10px -2px rgba(15,23,42,.04);
+  --radius:18px;
+  color-scheme:light;
+}
+body.dark{
+  --bg:#090e1a;
+  --surface:#111827;
+  --surface-alt:#162033;
+  --ink:#f8fafc;
+  --ink-soft:#cbd5e1;
+  --muted:#94a3b8;
+  --line:#1f2937;
+  --accent:#3b82f6;
+  --accent-2:#38bdf8;
+  --accent-3:#34d399;
+  --accent-soft:rgba(59,130,246,.14);
+  --shadow-sm:0 2px 6px rgba(0,0,0,.35);
+  --shadow-md:0 14px 30px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s,color .25s;
+}
+
+/* ==========================================================================
+   HUB TOPBAR (ESTILO STATISTICS HUB)
+   ========================================================================== */
+.hub-nav{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:11px 24px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.hub-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.hub-logo{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,#2563eb 0%,#0ea5e9 55%,#10b981 100%);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:1.15rem;
+  box-shadow:0 6px 16px rgba(37,99,235,.32);
+}
+.hub-title{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.hub-title span{color:var(--accent)}
+.hub-pill{
+  font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:2px 8px;border-radius:999px;
+}
+.hub-sub{display:block;font-size:.71rem;color:var(--muted);font-weight:500}
+
+.hub-tabs{
+  display:flex;background:var(--surface-alt);
+  border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;
+}
+.hub-tabs button{
+  border:0;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:.81rem;font-weight:700;
+  padding:8px 16px;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all .18s ease;
+}
+.hub-tabs button:hover{color:var(--ink)}
+.hub-tabs button.on{
+  background:var(--accent);color:#fff;
+  box-shadow:0 4px 12px rgba(37,99,235,.35);
+}
+
+.hub-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-chip-stat{
+  background:var(--surface-alt);border:1px solid var(--line);
+  border-radius:10px;padding:6px 11px;font-size:.73rem;font-weight:700;color:var(--ink-soft);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.hub-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981}
+.hub-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:10px;padding:7px 12px;font-family:inherit;font-size:.75rem;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .16s;
+}
+.hub-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.hub-btn-primary{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.hub-btn-primary:hover{background:#1d4ed8;color:#fff}
+
+/* ==========================================================================
+   PORTADA / HERO TIPO STATISTICS HUB
+   ========================================================================== */
+#cover{
+  position:fixed;inset:0;z-index:90;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%,rgba(37,99,235,.12),transparent 42%),
+    radial-gradient(circle at 85% 80%,rgba(16,185,129,.12),transparent 42%),
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,42px 42px,42px 42px;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;overflow-y:auto;
+  transition:opacity .45s ease,visibility .45s ease;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+.hero-wrap{
+  max-width:1120px;width:100%;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--line);
+  border-radius:28px;padding:42px;
+  box-shadow:var(--shadow-md);
+}
+@media(max-width:860px){.hero-wrap{padding:26px 20px}}
+.hero-top{
+  display:grid;grid-template-columns:1.25fr 0.95fr;gap:34px;align-items:center;
+}
+@media(max-width:860px){.hero-top{grid-template-columns:1fr}}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
+  border-radius:999px;padding:6px 14px;font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+}
+.hero-wrap h1{
+  font-size:clamp(2.1rem,4.5vw,3.3rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.08;margin:16px 0 14px;color:var(--ink);
+}
+.hero-wrap h1 span{
+  background:linear-gradient(90deg,#2563eb,#0ea5e9,#10b981);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-desc{
+  font-size:.98rem;line-height:1.65;color:var(--ink-soft);margin:0 0 24px;
+}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.btn-hub-lg{
+  background:linear-gradient(135deg,#2563eb,#0284c7);
+  color:#fff;border:0;border-radius:14px;padding:14px 26px;
+  font-family:inherit;font-size:.94rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;
+  box-shadow:0 10px 24px rgba(37,99,235,.32);transition:transform .16s,box-shadow .16s;
+}
+.btn-hub-lg:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(37,99,235,.42)}
+.btn-hub-outline{
+  background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:14px;padding:13px 22px;
+  font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:all .16s;
+}
+.btn-hub-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+.hero-metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.h-metric{
+  background:var(--surface-alt);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;
+}
+.h-metric b{display:block;font-size:1.35rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--accent)}
+.h-metric span{font-size:.73rem;color:var(--muted);font-weight:600}
+
+.hero-cards{display:flex;flex-direction:column;gap:12px}
+.h-card{
+  background:var(--surface-alt);border:1px solid var(--line);
+  border-radius:16px;padding:15px 17px;display:flex;gap:13px;align-items:flex-start;
+  transition:border-color .16s,transform .16s;cursor:pointer;
+}
+.h-card:hover{border-color:var(--accent);transform:translateX(4px)}
+.h-num{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:800;
+  color:var(--accent);background:var(--accent-soft);
+  border-radius:9px;padding:6px 9px;flex-shrink:0;
+}
+.h-card b{display:block;font-size:.88rem;color:var(--ink);margin-bottom:3px}
+.h-card small{display:block;font-size:.76rem;color:var(--muted);line-height:1.4}
+
+/* ==========================================================================
+   CONTENEDOR Y TARJETAS DEL HUB
+   ========================================================================== */
+main{padding:20px 24px 44px;max-width:1580px;margin:auto}
+.tab{display:none}.tab.on{display:block}
+
+.hub-section-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:16px;padding:10px 16px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-sm);
+}
+.hub-anchors{display:flex;flex-wrap:wrap;gap:6px}
+.hub-anchors a{
+  text-decoration:none;font-size:.75rem;font-weight:700;color:var(--ink-soft);
+  background:var(--surface-alt);border:1px solid var(--line);
+  padding:5px 11px;border-radius:999px;transition:all .15s;
+}
+.hub-anchors a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);
+  transition:box-shadow .2s;
+}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--line);
+}
+.card h3{
+  margin:0;font-size:.96rem;font-weight:800;color:var(--ink);
+  display:flex;align-items:center;gap:9px;letter-spacing:-.01em;
+}
+.sec-tag{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:800;
+  color:var(--accent);background:var(--accent-soft);
+  padding:3px 8px;border-radius:7px;
+}
+.card-sub{font-size:.75rem;color:var(--muted);font-weight:500}
+
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:minmax(320px,4.8fr) minmax(340px,6.2fr)}
+.g2-eq{grid-template-columns:repeat(2,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(350px,1fr))}
+@media(max-width:960px){.g2,.g2-eq{grid-template-columns:1fr}}
+
+/* BARRA DE FILTROS */
+.control-panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 20px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{
+  font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);display:flex;flex-direction:column;gap:5px;min-width:140px;
+}
+select{
+  border:1.5px solid var(--line);border-radius:11px;padding:8px 11px;
+  background:var(--surface-alt);color:var(--ink);font-family:inherit;font-size:.83rem;font-weight:600;
+  cursor:pointer;transition:border-color .15s,background .15s;
+}
+select:hover,select:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.filters input[type=number]{
+  border:1.5px solid var(--line);border-radius:11px;padding:8px 11px;
+  background:var(--surface-alt);color:var(--ink);font-family:inherit;font-size:.83rem;font-weight:600;
+  width:100%;min-width:150px;
+}
+.filters input[type=number]:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.terrain-links a{color:var(--accent);font-weight:800;text-decoration:none}
+.terrain-links a:hover{text-decoration:underline}
+
+
+.parish-bar{
+  margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.chip{
+  border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;
+  cursor:pointer;font-weight:600;font-size:.78rem;background:var(--surface);color:var(--ink-soft);
+  user-select:none;display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+}
+.chip:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.chip.on{color:var(--ink);font-weight:800}
+.chip-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.btn-mini{
+  border:1px solid var(--line);background:var(--surface-alt);color:var(--ink-soft);
+  border-radius:9px;padding:6px 12px;font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer;
+  transition:all .15s;
+}
+.btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+
+/* TARJETAS KPI */
+.kpis{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;margin-bottom:18px;
+}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:15px;
+  padding:13px 15px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.kpi::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);
+}
+.kpi.accent-emerald::after{background:#10b981}
+.kpi.accent-amber::after{background:#f59e0b}
+.kpi.accent-sky::after{background:#0ea5e9}
+.kpi small{display:block;font-size:.69rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.kpi b{display:block;font-size:1.2rem;font-weight:800;color:var(--ink);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.kpi span{display:block;font-size:.69rem;color:var(--muted);margin-top:2px}
+
+/* TABLAS */
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th{
+  background:var(--surface-alt);color:var(--ink-soft);font-weight:800;font-size:.7rem;
+  text-transform:uppercase;letter-spacing:.04em;padding:10px;
+  text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);
+}
+th:first-child,td:first-child{text-align:left}
+td{
+  padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);
+  white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ink);
+}
+td:first-child{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+tr.row-click{cursor:pointer;transition:background .12s}
+tr.row-click:hover td{background:var(--accent-soft)}
+tr.row-selected td{background:color-mix(in srgb,var(--accent) 18%,var(--surface)) !important;font-weight:800}
+
+.bar-wrap{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.bar-bg{width:46px;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px}
+
+/* CONTROLES DE DISTRIBUCIÓN Y SLIDERS */
+.dist-controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--surface-alt);border:1px solid var(--line);border-radius:11px;padding:8px 12px;margin-bottom:10px;
+}
+.seg-btns{display:inline-flex;background:var(--line);padding:3px;border-radius:9px;gap:2px}
+.seg-btns button{
+  border:0;background:transparent;color:var(--ink-soft);font-family:inherit;font-size:.73rem;font-weight:700;
+  padding:5px 10px;border-radius:7px;cursor:pointer;transition:all .15s;
+}
+.seg-btns button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.bin-ctrl{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--ink-soft)}
+.bin-ctrl input{width:95px;accent-color:var(--accent)}
+
+.sl{
+  display:grid;grid-template-columns:auto 1fr;gap:6px 12px;
+  font-size:.76rem;font-weight:700;color:var(--ink-soft);align-items:center;margin-top:10px;
+  background:var(--surface-alt);padding:9px 12px;border-radius:11px;border:1px solid var(--line);
+}
+input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
+
+/* MAPA VECTORIAL AZUAY */
+.map-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--surface-alt);border:1px solid var(--line);border-radius:11px;padding:7px 10px;margin-bottom:10px;
+}
+.map-shell{
+  position:relative;width:100%;height:465px;border-radius:14px;overflow:hidden;
+  border:1.5px solid var(--line);background:#e6f0f8;user-select:none;
+}
+svg#azuay-map{width:100%;height:100%;display:block;cursor:grab}
+svg#azuay-map:active{cursor:grabbing}
+.map-zoom-pad{
+  position:absolute;top:12px;left:12px;z-index:10;
+  display:flex;flex-direction:column;gap:4px;
+  background:rgba(255,255,255,.95);padding:4px;border-radius:10px;
+  border:1px solid #cbd5e1;box-shadow:0 4px 12px rgba(15,23,42,.12);
+}
+.map-zoom-pad button{
+  width:28px;height:28px;border:0;background:transparent;color:#0f172a;
+  font-size:15px;font-weight:800;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.map-zoom-pad button:hover{background:#eff6ff;color:#2563eb}
+.map-compass{
+  position:absolute;top:12px;right:12px;z-index:10;
+  background:rgba(255,255,255,.92);border:1px solid #cbd5e1;border-radius:10px;
+  padding:5px 9px;font-size:.68rem;font-weight:800;color:#334155;
+  box-shadow:0 2px 8px rgba(15,23,42,.08);pointer-events:none;
+}
+.pa-node{cursor:pointer;transition:opacity .2s}
+.pa-node:hover .pa-ring{stroke-width:3}
+.pa-node.dimmed{opacity:.42}
+
+#map-tip{
+  position:fixed;pointer-events:none;z-index:95;display:none;
+  background:rgba(15,23,42,.96);color:#f8fafc;
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  padding:10px 13px;font-size:12px;
+  box-shadow:0 16px 32px rgba(0,0,0,.35);line-height:1.45;min-width:190px;
+}
+
+.map-legend{
+  margin-top:10px;padding:10px 12px;border-radius:11px;
+  background:var(--surface-alt);border:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  font-size:.73rem;color:var(--ink-soft);
+}
+.legend-scale{display:flex;align-items:center;gap:8px;flex:1;min-width:210px}
+.legend-bar{
+  height:9px;flex:1;border-radius:999px;
+  background:linear-gradient(90deg,rgb(122,168,204) 0%,rgb(31,78,121) 50%,rgb(15,28,52) 100%);
+  border:1px solid rgba(15,23,42,.12);
+}
+.legend-sizes{display:flex;align-items:center;gap:8px;font-weight:700}
+.l-dot{display:inline-block;border-radius:50%;background:rgba(31,78,121,.22);border:1.5px solid #1f4e79}
+
+.note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.45}
+.eq-box{
+  background:var(--accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
+  border-radius:13px;padding:11px 15px;
+  font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--ink);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+  margin-bottom:14px;
+}
+.info-panel{
+  background:var(--surface-alt);border:1px solid var(--line);
+  border-radius:13px;padding:12px 14px;
+}
+
+/* ==========================================================================
+   GLOSARIO DE CONCEPTOS ESTADÍSTICOS
+   ========================================================================== */
+.glos-toolbar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 20px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+}
+.glos-search{
+  flex:1;min-width:240px;border:1.5px solid var(--line);border-radius:11px;
+  padding:9px 14px;background:var(--surface-alt);color:var(--ink);
+  font-family:inherit;font-size:.85rem;font-weight:600;
+}
+.glos-search:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.glos-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;
+}
+.g-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.g-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--accent)}
+.g-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.g-cat{
+  font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+  padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+}
+.g-sym{
+  font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:800;
+  color:var(--ink-soft);background:var(--surface-alt);border:1px solid var(--line);
+  padding:3px 8px;border-radius:7px;
+}
+.g-title{font-size:1rem;font-weight:800;color:var(--ink);margin:0}
+.g-formula{
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;
+  background:var(--surface-alt);border-left:3.5px solid var(--accent);
+  padding:8px 11px;border-radius:8px;color:var(--ink);overflow-x:auto;
+}
+.g-def{font-size:.82rem;color:var(--ink-soft);line-height:1.55;margin:0}
+.g-app{
+  font-size:.77rem;color:var(--muted);line-height:1.45;
+  padding-top:8px;border-top:1px dashed var(--line);margin-top:auto;
+}
+.g-app b{color:var(--ink-soft)}
+
+/* ==========================================================================
+   PESTAÑA 03 · MEDIDAS DE DISPERSIÓN — ESTILO TÉCNICO / PROFESIONAL
+   (solo afecta a #t1)
+   ========================================================================== */
+#t1{
+  --accent:#1f4e79;--accent-2:#2f8f9d;--accent-3:#b08d57;--accent-soft:#e8eef5;
+  --ink:#111827;--ink-soft:#374151;--muted:#6b7280;
+  --line:#d5dbe3;--surface-alt:#f3f5f8;--radius:6px;
+  --shadow-sm:none;--shadow-md:0 2px 8px rgba(17,24,39,.08);
+}
+body.dark #t1{
+  --accent:#8fb3d9;--accent-2:#5fb8c4;--accent-3:#d3b27c;--accent-soft:rgba(143,179,217,.12);
+  --ink:#e5e7eb;--ink-soft:#c7ccd4;--muted:#9aa3af;
+  --line:#2a3340;--surface-alt:#161d29;
+}
+#t1 .card{border-radius:6px;border-top:2px solid var(--accent);padding:18px}
+#t1 .card:hover{box-shadow:none}
+#t1 .card h3{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+#t1 .sec-tag{border-radius:3px;background:var(--accent);color:#fff;letter-spacing:.04em}
+body.dark #t1 .sec-tag{color:#0b1320}
+#t1 .card-sub{font-family:'JetBrains Mono',monospace;font-size:.68rem}
+#t1 .kpi{border-radius:4px;border:1px solid var(--line);box-shadow:none;padding:12px 14px}
+#t1 .kpi::after{width:3px;background:var(--accent)}
+#t1 .kpi.accent-emerald::after{background:var(--accent-2)}
+#t1 .kpi.accent-sky::after{background:var(--accent)}
+#t1 .kpi.accent-amber::after{background:var(--accent-3)}
+#t1 .kpi small{font-size:.64rem;letter-spacing:.07em}
+#t1 .kpis{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
+#t1 .kpi b{font-size:.98rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#t1 .tbl{border-radius:4px}
+#t1 th{background:var(--accent);color:#fff;font-size:.64rem;letter-spacing:.07em;border-bottom:0}
+body.dark #t1 th{color:#0b1320}
+#t1 td{font-variant-numeric:tabular-nums}
+#t1 tbody tr:nth-child(even) td,#t1 table tr:nth-child(even) td{background:var(--surface-alt)}
+#t1 .bar-bg,#t1 .bar-fill{border-radius:1px}
+#t1 .bar-bg{height:5px}
+#t1 .seg-btns{border-radius:4px}
+#t1 .seg-btns button{border-radius:3px;letter-spacing:.02em}
+#t1 .seg-btns button.on{background:var(--accent);color:#fff}
+body.dark #t1 .seg-btns button.on{color:#0b1320}
+#t1 .btn-mini,#t1 .chip{border-radius:4px}
+#t1 .dist-controls{border-radius:4px}
+#t1 select,#t1 input[type=range]{accent-color:var(--accent)}
+
+/* CONTROLES DE ATÍPICOS (OUTLIERS) */
+.outlier-bar{
+  margin-top:12px;padding:10px 14px;border-radius:10px;
+  background:var(--surface-alt);border:1px dashed var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  font-size:.78rem;
+}
+.outlier-bar .ob-left{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.outlier-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(225,29,72,.1);color:#e11d48;border:1px solid rgba(225,29,72,.28);
+  padding:4px 10px;border-radius:999px;font-weight:800;font-size:.73rem;
+}
+.outlier-badge.ok{background:rgba(16,185,129,.1);color:#059669;border-color:rgba(16,185,129,.28)}
+.outlier-switch{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:8px;
+}
+.outlier-switch input{accent-color:#e11d48;width:15px;height:15px;cursor:pointer}
+.outlier-panel{
+  margin-top:10px;padding:12px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);
+  display:none;
+}
+.outlier-panel.open{display:block}
+.outlier-panel-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+  margin-bottom:8px;font-size:.76rem;color:var(--ink-soft);
+}
+.outlier-tbl-wrap{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.outlier-tbl-wrap table th,.outlier-tbl-wrap table td{padding:6px 8px;font-size:.73rem}
+.tag-out{
+  display:inline-block;padding:2px 7px;border-radius:999px;font-size:.66rem;font-weight:800;
+  background:rgba(225,29,72,.12);color:#e11d48;
+}
+</style>
+</head>
+<body>
+
+<!-- PORTADA TIPO STATISTICS HUB -->
+<section id="cover">
+  <div class="hero-wrap">
+    <div class="hero-top">
+      <div>
+        <span class="hero-kicker"><span class="hub-dot"></span> Statistics Hub · Cuenca &amp; Azuay</span>
+        <h1>Análisis Estadístico de <span>Terrenos en Cuenca</span></h1>
+        <p class="hero-desc">
+          Plataforma interactiva de inteligencia territorial y modelado econométrico. Explora la distribución espacial por parroquia, medidas de dispersión, pruebas de asociación lineal y optimización de la función de costo <b>J(θ₀, θ₁)</b> sobre una muestra validada de <b>195 predios</b>.
+        </p>
+
+        <div class="hero-cta">
+          <button class="btn-hub-lg" onclick="enterDash('t3')">
+            📖 01 · Marco Teórico &amp; Glosario <span>→</span>
+          </button>
+          <button class="btn-hub-outline" onclick="enterDash('t4')">
+            🥧 02 · Estructura &amp; Proporciones
+          </button>
+          <button class="btn-hub-outline" onclick="enterDash('t1')">
+            📊 03 · Medidas de dispersión
+          </button>
+          <button class="btn-hub-outline" onclick="enterDash('t2')">
+            📈 04 · Regresión &amp; Costo 3D
+          </button>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="h-metric"><b>195</b><span>Predios Analizados</span></div>
+          <div class="h-metric"><b>7</b><span>Parroquias Azuay</span></div>
+          <div class="h-metric"><b>7</b><span>Módulos Analíticos</span></div>
+        </div>
+      </div>
+
+      <div class="hero-cards">
+        <div class="h-card" onclick="enterDash('t3')">
+          <span class="h-num">01</span>
+          <div>
+            <b>Marco Teórico &amp; Glosario</b>
+            <small>Definiciones teóricas, fórmulas matemáticas e interpretación inmobiliaria de cada estadístico usado.</small>
+          </div>
+        </div>
+        <div class="h-card" onclick="enterDash('t4')">
+          <span class="h-num">02</span>
+          <div>
+            <b>Estructura &amp; Proporciones</b>
+            <small>Distribución porcentual por parroquia, zona urbana/rural, servicios, topografía, Sunburst y Radar.</small>
+          </div>
+        </div>
+        <div class="h-card" onclick="enterDash('t1')">
+          <span class="h-num">03</span>
+          <div>
+            <b>Medidas de dispersión</b>
+            <small>Mapa vectorial HD del Azuay, histograma y polígono dinámico, Boxplot, Rango, Varianza y CV%.</small>
+          </div>
+        </div>
+        <div class="h-card" onclick="enterDash('t2')">
+          <span class="h-num">04</span>
+          <div>
+            <b>Regresión Lineal Simple (MCO)</b>
+            <small>Covarianza, Pearson (r), R², Error Medio Cuadrático (EMC) y diagnóstico de residuos.</small>
+          </div>
+        </div>
+        <div class="h-card" onclick="enterDash('t2')">
+          <span class="h-num">05</span>
+          <div>
+            <b>Función de Costo J(θ₀, θ₁) &amp; Superficie 3D</b>
+            <small>Simulación interactiva con sliders en θ₁ y θ₀, paraboloide 3D y conclusiones sustentadas.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BARRA SUPERIOR STATISTICS HUB -->
+<header class="hub-nav">
+  <a href="#top" class="hub-brand" onclick="event.preventDefault();$('cover').classList.remove('hide')">
+    <div class="hub-logo">Σ</div>
+    <div>
+      <div class="hub-title">Terrenos<span>Hub</span> <span class="hub-pill">Cuenca · Azuay</span></div>
+      <span class="hub-sub">Observatorio Estadístico &amp; Econométrico Inmobiliario</span>
+    </div>
+  </a>
+
+  <div class="hub-tabs" role="tablist">
+    <button class="on" data-t="t3">📖 01 · Marco Teórico &amp; Glosario</button>
+    <button data-t="t4">🥧 02 · Estructura &amp; Proporciones</button>
+    <button data-t="t1">📊 03 · Medidas de dispersión</button>
+    <button data-t="t2">📈 04 · Regresión &amp; Costo J(θ)</button>
+  </div>
+
+  <div class="hub-actions">
+    <span class="hub-chip-stat"><span class="hub-dot"></span><span id="badge-par">Todas las parroquias (7)</span></span>
+    <span class="hub-chip-stat" id="badge-n">195 registros</span>
+    <button class="hub-btn" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema claro/oscuro">🌙 Oscuro</button>
+    <button class="hub-btn hub-btn-primary" onclick="exportCSV()" title="Exportar dataset filtrado">⬇ CSV</button>
+  </div>
+</header>
+
+<main>
+  <!-- PESTAÑA 1 (PRIMERA): CONCEPTOS Y FÓRMULAS ESTADÍSTICAS -->
+  <div id="t3" class="tab on">
+    <div class="glos-toolbar">
+      <div style="flex:1;min-width:260px">
+        <div style="font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:3px">📖 Marco Teórico &amp; Conceptos de los Estadísticos Utilizados</div>
+        <div style="font-size:.78rem;color:var(--muted)">Consulta la definición matemática, notación simbólica e interpretación aplicada al mercado de terrenos en Cuenca.</div>
+      </div>
+      <input type="search" id="glos-q" class="glos-search" placeholder="🔍 Buscar concepto (ej. Varianza, Pearson, Curtosis, EMC, J(θ)...)">
+      <div class="seg-btns" id="glos-cats">
+        <button class="on" data-cat="Todas">Todas (16)</button>
+        <button data-cat="Tendencia Central">Tendencia Central</button>
+        <button data-cat="Dispersión">Dispersión</button>
+        <button data-cat="Forma">Forma</button>
+        <button data-cat="Regresión y Costo">Regresión &amp; Costo</button>
+      </div>
+    </div>
+
+    <div class="glos-grid" id="glos-grid"></div>
+  </div>
+
+  <!-- PESTAÑA 2: ESTADÍSTICA DESCRIPTIVA Y MAPA -->
+  <div id="t1" class="tab">
+    <div class="hub-section-bar">
+      <span style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Navegación rápida · Módulo Descriptivo:</span>
+      <div class="hub-anchors">
+        <a href="#sec-filtros">Filtros &amp; KPIs</a>
+        <a href="#sec-mapa">Mapa Azuay</a>
+        <a href="#sec-dist">Histograma &amp; Polígono</a>
+        <a href="#sec-box">Boxplot &amp; Tabla Dinámica</a>
+        <a href="#sec-disp">Dispersión X vs Y</a>
+      </div>
+    </div>
+
+    <div id="sec-filtros" class="control-panel">
+      <div class="filters">
+        <label>Variable de Estudio
+          <select id="fv">
+            <option value="v">Valor Comercial (USD)</option>
+            <option value="m">Superficie / Metraje (m²)</option>
+            <option value="vm2">Valor Unitario (USD/m²)</option>
+          </select>
+        </label>
+        <label>Clasificación Zona
+          <select id="fru">
+            <option value="">Todas las zonas</option>
+            <option>Rural</option>
+            <option>Urbano</option>
+          </select>
+        </label>
+        <label>Alcantarillado
+          <select id="fal">
+            <option value="">Todos</option>
+            <option>Si</option>
+            <option>No</option>
+          </select>
+        </label>
+        <label>Servicios Básicos
+          <select id="fsb">
+            <option value="">Todos</option>
+            <option>Si</option>
+            <option>No</option>
+          </select>
+        </label>
+        <label>Topografía
+          <select id="fpl">
+            <option value="">Todas</option>
+            <option>Plano</option>
+            <option>Irregular</option>
+          </select>
+        </label>
+        <label>Presupuesto máximo (USD)
+          <input type="number" id="fbudget" min="0" step="1000" placeholder="Ej. 50000">
+        </label>
+        <label>Metraje mínimo (m²)
+          <input type="number" id="fminm" min="0" step="10" placeholder="Ej. 200">
+        </label>
+        <label>Metraje máximo (m²)
+          <input type="number" id="fmaxm" min="0" step="10" placeholder="Ej. 1000">
+        </label>
+        <label>Valor máximo por m² (USD)
+          <input type="number" id="fmaxvm2" min="0" step="1" placeholder="Ej. 100">
+        </label>
+      </div>
+
+      <div class="parish-bar">
+        <div class="chips" id="p1chips"></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-mini" onclick="sel.clear();PAR.forEach(p=>sel.add(p));upd()">Seleccionar todas</button>
+          <button class="btn-mini" onclick="sel.clear();upd()">Vista Global (Limpiar)</button>
+        </div>
+      </div>
+      <div class="outlier-bar" id="out1-bar">
+        <div class="ob-left">
+          <span class="outlier-badge" id="out1-badge">⚠️ 0 atípicos detectados</span>
+          <label style="flex-direction:row;align-items:center;gap:6px;min-width:auto;text-transform:none;letter-spacing:0;font-size:.75rem;color:var(--ink-soft)">
+            Criterio:
+            <select id="out1-method" style="padding:4px 8px;font-size:.75rem;border-radius:7px">
+              <option value="iqr">Tukey (1.5 × IQR)</option>
+              <option value="iqr3">Extremos (3.0 × IQR)</option>
+              <option value="z3">Z-Score (|z| &gt; 3)</option>
+            </select>
+          </label>
+          <label class="outlier-switch">
+            <input type="checkbox" id="out1-excl">
+            <span>Excluir atípicos en medidas de dispersión</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="btn-mini" id="out1-toggle-btn" onclick="toggleOutPanel('out1-panel')">👁️ Visualizar atípicos</button>
+        </div>
+      </div>
+      <div class="outlier-panel" id="out1-panel">
+        <div class="outlier-panel-head">
+          <span id="out1-limits">Límites de detección: –</span>
+          <span style="color:var(--muted)">Puedes excluir todos con el interruptor o desmarcar registros individuales</span>
+        </div>
+        <div class="outlier-tbl-wrap" id="out1-tbl"></div>
+      </div>
+    </div>
+
+    <!-- KPIS -->
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-head">
+        <h3><span class="sec-tag">00</span> Terrenos que coinciden con tu búsqueda</h3>
+        <span class="card-sub">Abre el enlace para consultar cada anuncio original</span>
+      </div>
+      <div class="tbl terrain-links" id="terrain-list"></div>
+    </div>
+
+    <!-- MAPA + ESTADÍSTICOS Y DISTRIBUCIÓN -->
+    <div class="grid g2">
+      <div id="sec-mapa" class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">01</span> División Política del Azuay · Mapa Interactivo</h3>
+          <span class="card-sub">Clic en parroquia para filtrar</span>
+        </div>
+
+        <div class="map-toolbar">
+          <div class="seg-btns" id="map-theme-btns">
+            <button class="on" data-theme="politico">División Política</button>
+            <button data-theme="ejecutivo">Plano Ejecutivo</button>
+            <button data-theme="relieve">Relieve &amp; Vías</button>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="btn-mini" onclick="zoomCuenca()" title="Acercar a las 6 parroquias de Cuenca">🎯 Cuenca Metro</button>
+            <button class="btn-mini" onclick="zoomAzuay()" title="Ver toda la Provincia del Azuay">🗺️ Provincial</button>
+          </div>
+        </div>
+
+        <div class="map-shell">
+          <div class="map-zoom-pad">
+            <button onclick="stepZoom(1.3)" title="Acercar">+</button>
+            <button onclick="stepZoom(0.77)" title="Alejar">−</button>
+            <button onclick="zoomAzuay()" title="Restablecer vista" style="font-size:12px">⌂</button>
+          </div>
+          <div class="map-compass">🧭 PROVINCIA DEL AZUAY</div>
+          <svg id="azuay-map" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="map-legend">
+          <div class="legend-scale">
+            <span id="leg-min" style="font-family:'JetBrains Mono',monospace;font-weight:700">Mín</span>
+            <div class="legend-bar"></div>
+            <span id="leg-max" style="font-family:'JetBrains Mono',monospace;font-weight:700">Máx</span>
+          </div>
+          <div class="legend-sizes">
+            <span class="l-dot" style="width:10px;height:10px"></span>
+            <span class="l-dot" style="width:16px;height:16px"></span>
+            <span>Tamaño = n terrenos</span>
+          </div>
+        </div>
+
+        <div class="note">
+          Mapa vectorial HD de la <b>División Política del Azuay</b> con red vial principal. El <b>color</b> indica el promedio de la variable activa y el <b>tamaño</b> refleja la muestra (<i>n</i>).
+        </div>
+      </div>
+
+      <div id="sec-dist" class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">02</span> Distribución: Histograma &amp; Polígono de Frecuencia</h3>
+          <span class="card-sub" id="dist-subtitle">Todas las parroquias</span>
+        </div>
+
+        <div class="dist-controls">
+          <div class="seg-btns" id="dist-mode">
+            <button class="on" data-m="both">Histograma + Polígono</button>
+            <button data-m="poly">Solo Polígono</button>
+            <button data-m="hist">Solo Histograma</button>
+          </div>
+          <div class="bin-ctrl">
+            <span>Intervalos (k): <b id="k-val">10</b></span>
+            <input type="range" id="k-bins" min="5" max="20" value="10">
+          </div>
+        </div>
+
+        <div id="poly" style="height:320px"></div>
+
+        <div class="card-head" style="margin-top:14px">
+          <h3><span class="sec-tag">03</span> Tabla de Estadísticos Descriptivos</h3>
+          <span class="card-sub">Clic en fila para aislar/comparar parroquia</span>
+        </div>
+        <div class="tbl" id="stats"></div>
+      </div>
+    </div>
+
+    <!-- FILA INFERIOR: BOXPLOT + TABLA DINÁMICA -->
+    <div id="sec-box" class="grid g2-eq" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">04</span> Dispersión y Valores Atípicos (Boxplot)</h3>
+          <span class="card-sub">Cuartiles Q1, Mediana, Q3 y Outliers</span>
+        </div>
+        <div id="boxplot" style="height:310px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">05</span> Tabla Dinámica Multidimensional</h3>
+          <span class="card-sub">Cruce de variables categóricas</span>
+        </div>
+        <div class="filters" style="margin-bottom:12px">
+          <label>Filas<select id="pr"></select></label>
+          <label>Columnas<select id="pc"></select></label>
+          <label>Métrica<select id="pm">
+            <option value="n">Conteo (n)</option>
+            <option value="v">Promedio Valor ($)</option>
+            <option value="m">Promedio Metraje (m²)</option>
+            <option value="vm2">Promedio Valor/m²</option>
+          </select></label>
+        </div>
+        <div class="tbl" id="pivot"></div>
+      </div>
+    </div>
+
+    <!-- MEDIDAS DE DISPERSIÓN COMPARATIVAS -->
+    <div id="sec-disp" class="card" style="margin-top:18px">
+      <div class="card-head">
+        <h3><span class="sec-tag">06</span> Histograma de Frecuencia por Parroquia</h3>
+        <span class="card-sub">Estadístico por parroquia · clic en una barra para aislarla</span>
+      </div>
+      <div class="filters" style="margin-bottom:10px;align-items:end">
+        <label>Estadístico por parroquia
+          <select id="ph-metric">
+            <option value="n">Frecuencia (n)</option>
+            <option value="pct">Frecuencia relativa (%)</option>
+            <option value="mean">Promedio</option>
+            <option value="med">Mediana</option>
+            <option value="sd">Desviación estándar</option>
+            <option value="cv">Coeficiente de variación (%)</option>
+            <option value="iqr">Rango intercuartílico (IQR)</option>
+          </select>
+        </label>
+        <label>Orden
+          <select id="ph-order">
+            <option value="desc">Mayor a menor</option>
+            <option value="asc">Menor a mayor</option>
+            <option value="az">Alfabético</option>
+          </select>
+        </label>
+        <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="ph-ref" checked> Línea de referencia global</label>
+      </div>
+      <div class="card-sub" id="ph-note" style="margin-bottom:6px"></div>
+      <div id="disp-chart" style="height:320px"></div>
+    </div>
+
+    <!-- CONCLUSIONES -->
+    <div id="sec-concl" class="card" style="margin-top:18px">
+      <div class="card-head">
+        <h3><span class="sec-tag">07</span> Conclusiones de los Estadísticos</h3>
+        <span class="card-sub" id="concl-sub">Según filtros y parroquias marcadas</span>
+      </div>
+      <div id="disp-conclusions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;font-size:.83rem;line-height:1.55"></div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 3: GRÁFICOS DE PASTEL Y ANÁLISIS DE COMPOSICIÓN -->
+  <div id="t4" class="tab">
+    <div class="control-panel">
+      <div class="card-head" style="margin-bottom:10px">
+        <h3><span class="sec-tag">01</span> Análisis de Composición Porcentual y Estructura de la Muestra</h3>
+        <span class="card-sub">Sincronizado con los filtros de la pestaña de Estadística y Mapa</span>
+      </div>
+      <div class="filters" style="justify-content:space-between;align-items:center">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+          <label>Criterio de Ponderación (Pastel / Dona)
+            <select id="pie-metric" onchange="renderCompCharts()">
+              <option value="n">Cantidad de Terrenos (n · Frecuencia %)</option>
+              <option value="v">Capital Total Acumulado (USD %)</option>
+              <option value="m">Superficie Total Acumulada (m² %)</option>
+            </select>
+          </label>
+          <label>Segmentar por Parroquia
+            <select id="pie-par" onchange="renderCompCharts()">
+              <option value="">Todas las parroquias (7)</option>
+            </select>
+          </label>
+        </div>
+        <div class="chips" id="comp-badges"></div>
+      </div>
+    </div>
+
+    <div class="grid g2-eq">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">02</span> Gráfico de Pastel: Participación por Parroquia</h3>
+          <span class="card-sub">Porcentaje sobre el total filtrado</span>
+        </div>
+        <div id="pie-parroquia" style="height:340px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">03</span> Gráfico de Dona (Anillo): Clasificación Urbana vs. Rural</h3>
+          <span class="card-sub">Proporción por tipo de suelo</span>
+        </div>
+        <div id="donut-zona" style="height:340px"></div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">04</span> Pastel: Cobertura de Alcantarillado</h3>
+          <span class="card-sub">Infraestructura sanitaria (Sí / No)</span>
+        </div>
+        <div id="pie-alc" style="height:300px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">05</span> Pastel: Acceso a Servicios Básicos</h3>
+          <span class="card-sub">Agua potable y energía (Sí / No)</span>
+        </div>
+        <div id="pie-sb" style="height:300px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">06</span> Dona: Morfología Topográfica del Terreno</h3>
+          <span class="card-sub">Terreno Plano vs. Irregular</span>
+        </div>
+        <div id="donut-topo" style="height:300px"></div>
+      </div>
+    </div>
+
+    <div class="grid g2-eq" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">07</span> Gráfico Jerárquico Sunburst (Parroquia → Zona → Terreno)</h3>
+          <span class="card-sub">Clic en un sector para hacer zoom jerárquico</span>
+        </div>
+        <div id="sunburst-chart" style="height:390px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">08</span> Barras Apiladas al 100% y Perfil Radar Comparativo</h3>
+          <div class="seg-btns" id="comp-sub-mode">
+            <button class="on" data-cm="stack">Barras 100% Apiladas</button>
+            <button data-cm="radar">Gráfico Radar (Araña)</button>
+          </div>
+        </div>
+        <div id="comp-multi-chart" style="height:390px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2 -->
+  <div id="t2" class="tab">
+    <div class="hub-section-bar">
+      <span style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Navegación rápida · Módulo Econométrico:</span>
+      <div class="hub-anchors">
+        <a href="#reg-vars">Variables X &amp; Y</a>
+        <a href="#reg-mco">Ajuste MCO &amp; Residuos</a>
+        <a href="#reg-cost">Función de Costo J(θ₀, θ₁)</a>
+        <a href="#reg-3d">Superficie Curva 3D</a>
+        <a href="#reg-conc">Conclusiones</a>
+      </div>
+    </div>
+
+    <!-- IDENTIFICACIÓN EXPLÍCITA DE VARIABLES -->
+    <div id="reg-vars" class="card" style="margin-bottom:18px">
+      <div class="card-head" style="margin-bottom:10px">
+        <h3><span class="sec-tag">01</span> Definición de Variables del Estudio Econométrico</h3>
+        <span class="card-sub">Planteamiento del modelo de regresión lineal simple</span>
+      </div>
+      <div class="grid g2-eq" style="font-size:.83rem;line-height:1.5">
+        <div class="info-panel">
+          <span style="display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.69rem;padding:3px 9px;border-radius:99px;margin-bottom:6px">VARIABLE EXPLICATIVA / INDEPENDIENTE (X)</span>
+          <div style="font-weight:800;color:var(--ink);font-size:.96rem">Superficie o Metraje del Terreno (m²)</div>
+          <div style="color:var(--ink-soft);margin-top:4px">Representa la extensión física del predio en metros cuadrados. Es el predictor utilizado para explicar la variación en el precio del suelo.</div>
+        </div>
+        <div class="info-panel">
+          <span style="display:inline-block;background:rgba(16,185,129,.15);color:#10b981;font-weight:800;font-size:.69rem;padding:3px 9px;border-radius:99px;margin-bottom:6px">VARIABLE RESPUESTA / DEPENDIENTE (Y)</span>
+          <div style="font-weight:800;color:var(--ink);font-size:.96rem">Valor Económico / Comercial (USD)</div>
+          <div style="color:var(--ink-soft);margin-top:4px">Representa el precio de oferta o avalúo comercial del terreno en dólares estadounidenses, modelado en función de su metraje: <b>Ŷ = θ₀ + θ₁·X</b>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <div class="card-head" style="margin-bottom:10px">
+        <h3><span class="sec-tag">02</span> Filtros de selección para la regresión</h3>
+        <span class="card-sub">Estos criterios se aplican directamente a la muestra del modelo</span>
+      </div>
+      <div class="filters" style="margin-bottom:16px">
+        <label>Presupuesto máximo (USD)
+          <input type="number" id="rbudget" min="0" step="1000" placeholder="Ej. 50000">
+        </label>
+        <label>Metraje mínimo (m²)
+          <input type="number" id="rminm" min="0" step="10" placeholder="Ej. 200">
+        </label>
+        <label>Metraje máximo (m²)
+          <input type="number" id="rmaxm" min="0" step="10" placeholder="Ej. 1000">
+        </label>
+        <label>Valor máximo por m² (USD)
+          <input type="number" id="rmaxvm2" min="0" step="1" placeholder="Ej. 100">
+        </label>
+      </div>
+      <div class="card-head" style="margin-bottom:10px">
+        <h3><span class="sec-tag">03</span> Parroquias incluidas en el Modelo Econométrico</h3>
+        <div style="display:flex;gap:6px">
+          <button class="btn-mini" onclick="PAR.forEach(p=>rsel.add(p));syncRChips();reg()">Seleccionar todas</button>
+          <button class="btn-mini" onclick="rsel.clear();syncRChips();reg()">Limpiar</button>
+        </div>
+      </div>
+      <div class="chips" id="rchips"></div>
+      <div class="note">Modelo lineal simple: <b>Valor = θ₀ + θ₁ · Metraje</b> (respeta los filtros de zona y servicios de la Pestaña 1).</div>
+      <div class="outlier-bar" id="out2-bar">
+        <div class="ob-left">
+          <span class="outlier-badge" id="out2-badge">⚠️ 0 atípicos detectados</span>
+          <label style="flex-direction:row;align-items:center;gap:6px;min-width:auto;text-transform:none;letter-spacing:0;font-size:.75rem;color:var(--ink-soft)">
+            Criterio:
+            <select id="out2-method" style="padding:4px 8px;font-size:.75rem;border-radius:7px">
+              <option value="iqr_xy">Tukey 1.5×IQR (Metraje o Valor)</option>
+              <option value="res3">Residuos MCO (|e| &gt; 2.5·RMSE)</option>
+              <option value="iqr3_xy">Extremos 3.0×IQR (Metraje o Valor)</option>
+            </select>
+          </label>
+          <label class="outlier-switch">
+            <input type="checkbox" id="out2-excl">
+            <span>Excluir atípicos en regresión lineal</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="btn-mini" id="out2-toggle-btn" onclick="toggleOutPanel('out2-panel')">👁️ Visualizar atípicos</button>
+        </div>
+      </div>
+      <div class="outlier-panel" id="out2-panel">
+        <div class="outlier-panel-head">
+          <span id="out2-limits">Criterio activo: –</span>
+          <span style="color:var(--muted)">Los puntos atípicos se resaltan en rojo (✕) en la gráfica de dispersión</span>
+        </div>
+        <div class="outlier-tbl-wrap" id="out2-tbl"></div>
+      </div>
+    </div>
+
+    <div class="kpis" id="rk"></div>
+    <div class="eq-box" id="eq-box"></div>
+
+    <!-- INTERPRETACIÓN AUTOMÁTICA -->
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-head">
+        <h3><span class="sec-tag">03</span> Interpretación Estadística Automática: Asociación, EMC y Capacidad Predictiva</h3>
+        <span class="card-sub">Diagnóstico sustentado en los datos filtrados activos</span>
+      </div>
+      <div id="interp-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;font-size:.82rem;line-height:1.5"></div>
+    </div>
+
+    <div id="reg-mco" class="grid g3">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">04</span> Dispersión y Recta Ajustada (MCO)</h3>
+          <span class="card-sub">Valor vs. Metraje</span>
+        </div>
+        <div id="c0" style="height:340px"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">05</span> Análisis de Residuos vs. Metraje</h3>
+          <span class="card-sub">Homocedasticidad</span>
+        </div>
+        <div id="c1" style="height:340px"></div>
+        <div class="sl" id="s1"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="sec-tag">06</span> Análisis de Residuos vs. Valor</h3>
+          <span class="card-sub">Sesgo de estimación</span>
+        </div>
+        <div id="c2" style="height:340px"></div>
+        <div class="sl" id="s2"></div>
+      </div>
+
+      <!-- FUNCIÓN DE COSTO INTERACTIVA J(θ₀, θ₁) -->
+      <div id="reg-cost" class="card" style="grid-column:1/-1">
+        <div class="card-head">
+          <h3><span class="sec-tag">07</span> Función de Costo Interactiva J(θ₀, θ₁) · Error vs. θ₁ y Error vs. θ₀</h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="card-sub">Mueve cada slider debajo de su gráfica para variar θ₁ y θ₀</span>
+            <button class="btn-mini" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="optTheta()">⚡ Minimizar Error (Valores Óptimos θ₀*, θ₁*)</button>
+          </div>
+        </div>
+        <div id="cost-status" class="info-panel" style="font-size:.82rem;line-height:1.5;margin-bottom:12px"></div>
+        <div class="grid g2-eq">
+          <div class="info-panel">
+            <div style="font-size:.8rem;font-weight:800;color:var(--ink);margin-bottom:4px">1. Error J(θ₀, θ₁) vs. θ₁ (Pendiente · USD/m²)</div>
+            <div id="cost-curve-th1" style="height:310px"></div>
+            <div class="sl" style="margin-top:8px">
+              <span>Control <b>θ₁</b> (USD/m²): <b id="th1-lbl" style="color:var(--accent)">0</b></span>
+              <input type="range" id="th1-sl" min="-50" max="400" step="0.5" value="50">
+            </div>
+          </div>
+          <div class="info-panel">
+            <div style="font-size:.8rem;font-weight:800;color:var(--ink);margin-bottom:4px">2. Error J(θ₀, θ₁) vs. θ₀ (Intercepto · USD)</div>
+            <div id="cost-curve-th0" style="height:310px"></div>
+            <div class="sl" style="margin-top:8px">
+              <span>Control <b>θ₀</b> (USD): <b id="th0-lbl" style="color:var(--accent)">0</b></span>
+              <input type="range" id="th0-sl" min="-500000" max="1000000" step="1000" value="0">
+            </div>
+          </div>
+        </div>
+        <div class="info-panel" style="margin-top:14px">
+          <div style="font-size:.8rem;font-weight:800;color:var(--ink);margin-bottom:4px">Comparación Visual en Tiempo Real: Recta Candidata (θ₀, θ₁) vs. Recta Óptima MCO (θ₀*, θ₁*)</div>
+          <div id="cost-line" style="height:280px"></div>
+        </div>
+      </div>
+
+      <div id="reg-3d" class="card" style="grid-column:1/-1">
+        <div class="card-head">
+          <h3><span class="sec-tag">08</span> Superficie Curva 3D de la Función de Costo J(θ₀, θ₁)</h3>
+          <span class="card-sub">Paraboloide de error · Arrastra para rotar o usa los sliders de θ₀ y θ₁</span>
+        </div>
+        <div id="c3" style="height:520px"></div>
+        <div class="sl" id="s3"></div>
+      </div>
+
+      <!-- CONCLUSIONES SUSTENTADAS EN LOS RESULTADOS -->
+      <div id="reg-conc" class="card" style="grid-column:1/-1;background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;border-color:#334155">
+        <div class="card-head" style="border-bottom-color:rgba(255,255,255,.12)">
+          <h3 style="color:#fff"><span class="sec-tag" style="background:rgba(59,130,246,.25);color:#93c5fd">09</span> Conclusiones Sustentadas en los Resultados Estadísticos</h3>
+          <span class="card-sub" style="color:#93c5fd">Síntesis ejecutiva actualizada según filtros y parroquias activas</span>
+        </div>
+        <div id="conclusions-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;font-size:.83rem;line-height:1.55"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="map-tip"></div>
+
+<script>
+const D=[{"m":3485.0,"v":169000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":48.49},{"m":1333.0,"v":95000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":71.27},{"m":4243.0,"v":45000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":10.61},{"m":1000.0,"v":63900,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":63.9},{"m":160.0,"v":13500,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":84.38},{"m":1860.0,"v":55000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":29.57},{"m":3000.0,"v":150000,"ru":"Rural","al":"Si","sb":"No","pl":"Irregular","p":"Tarqui","vm2":50.0},{"m":5454.0,"v":165000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":30.25},{"m":1600.0,"v":192000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":120.0},{"m":1431.0,"v":78000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":54.51},{"m":1000.0,"v":90000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":90.0},{"m":9500.0,"v":330000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":34.74},{"m":6428.0,"v":152675,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":23.75},{"m":2256.0,"v":82000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":36.35},{"m":1841.0,"v":82000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":44.54},{"m":10000.0,"v":330000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":33.0},{"m":9000.0,"v":35000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":3.89},{"m":1333.0,"v":105000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":78.77},{"m":674.0,"v":119000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":176.56},{"m":18000.0,"v":630000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":35.0},{"m":3226.0,"v":175000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":54.25},{"m":1200.0,"v":78000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":65.0},{"m":1000.0,"v":75000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":75.0},{"m":26000.0,"v":350000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":13.46},{"m":21000.0,"v":220000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":10.48},{"m":20000.0,"v":250000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":12.5},{"m":9000.0,"v":35000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":3.89},{"m":82000.0,"v":269000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":3.28},{"m":80000.0,"v":800000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Tarqui","vm2":10.0},{"m":13333.0,"v":117000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Tarqui","vm2":8.78},{"m":4700.0,"v":168000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Ricaurte","vm2":35.74},{"m":710.0,"v":135000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":190.14},{"m":357.0,"v":67500,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":189.08},{"m":1400.0,"v":174000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":124.29},{"m":1640.0,"v":2620400,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":1597.8},{"m":430.0,"v":185000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":430.23},{"m":3231.0,"v":115000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":35.59},{"m":253.0,"v":73000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":288.54},{"m":669.0,"v":74000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":110.61},{"m":2536.0,"v":135000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Ricaurte","vm2":53.23},{"m":406.0,"v":128000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":315.27},{"m":1000.0,"v":168000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":168.0},{"m":1000.0,"v":280000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":280.0},{"m":1306.0,"v":198000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":151.61},{"m":1740.0,"v":97000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"San Joaquin","vm2":55.75},{"m":765.0,"v":42000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":54.9},{"m":1592.0,"v":92520,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":58.12},{"m":2400.0,"v":138000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":57.5},{"m":710.3,"v":42378,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":59.66},{"m":2100.0,"v":120000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":57.14},{"m":1250.0,"v":181250,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":145.0},{"m":1015.0,"v":147175,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":145.0},{"m":1000.0,"v":145000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":145.0},{"m":1050.0,"v":152250,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":145.0},{"m":835.0,"v":121075,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":145.0},{"m":1436.0,"v":398500,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":277.51},{"m":1661.0,"v":260000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":156.53},{"m":980.0,"v":160000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":163.27},{"m":1452.0,"v":320000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":220.39},{"m":706.0,"v":285000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":403.68},{"m":602.0,"v":128000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":212.62},{"m":28000.0,"v":7700000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":275.0},{"m":28000.0,"v":4100000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":146.43},{"m":975.0,"v":175000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":179.49},{"m":2900.0,"v":680000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":234.48},{"m":1100.0,"v":140000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":127.27},{"m":650.0,"v":169000,"ru":"Rural","al":"Si","sb":"No","pl":"Plano","p":"San Joaquin","vm2":260.0},{"m":2000.0,"v":250000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"San Joaquin","vm2":125.0},{"m":671.0,"v":148000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":220.57},{"m":1000.0,"v":180000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"San Joaquin","vm2":180.0},{"m":9000.0,"v":290000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Ricaurte","vm2":32.22},{"m":7743.0,"v":1160000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":149.81},{"m":941.0,"v":175000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":185.97},{"m":1600.0,"v":118000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Ricaurte","vm2":73.75},{"m":340.74,"v":140000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":410.87},{"m":2200.0,"v":450000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":204.55},{"m":941.0,"v":175000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":185.97},{"m":1500.0,"v":220000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":146.67},{"m":5724.0,"v":890000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":155.49},{"m":733.0,"v":150000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":204.64},{"m":2774.3,"v":411500,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":148.33},{"m":2940.0,"v":2940000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":1000.0},{"m":968.0,"v":185000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":191.12},{"m":404.0,"v":225000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Irregular","p":"El Batan","vm2":556.93},{"m":700.0,"v":685000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":978.57},{"m":4495.0,"v":900000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":200.22},{"m":7743.0,"v":1100000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":142.06},{"m":1601.0,"v":320000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":199.88},{"m":2532.0,"v":700000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":276.46},{"m":1600.0,"v":225000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":140.62},{"m":240.0,"v":49000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":204.17},{"m":1300.0,"v":390000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":300.0},{"m":9500.0,"v":290000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":30.53},{"m":2301.0,"v":655000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Ricaurte","vm2":284.66},{"m":1929.0,"v":90000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Ricaurte","vm2":46.66},{"m":150.0,"v":195000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":1300.0},{"m":152.0,"v":143000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":940.79},{"m":147.0,"v":135000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":918.37},{"m":985.0,"v":1000000,"ru":"Urbano","al":"Si","sb":"No","pl":"Plano","p":"El Batan","vm2":1015.23},{"m":396.0,"v":380000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":959.6},{"m":950.0,"v":238000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":250.53},{"m":1980.0,"v":157000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":79.29},{"m":676.0,"v":67000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"El Valle","vm2":99.11},{"m":496.0,"v":62000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":125.0},{"m":2307.54,"v":148000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":64.14},{"m":1608.33,"v":67000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":41.66},{"m":3098.0,"v":240000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":77.47},{"m":1553.09,"v":105000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":67.61},{"m":560.0,"v":45000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":80.36},{"m":2870.0,"v":220000,"ru":"Rural","al":"Si","sb":"No","pl":"Irregular","p":"El Valle","vm2":76.66},{"m":625.0,"v":78000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":124.8},{"m":1047.0,"v":48000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":45.85},{"m":17946.0,"v":89000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"El Valle","vm2":4.96},{"m":4300.0,"v":320000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":74.42},{"m":1381.0,"v":53000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":38.38},{"m":1700.0,"v":120000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"El Valle","vm2":70.59},{"m":8800.0,"v":530000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":60.23},{"m":1370.0,"v":110000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":80.29},{"m":1560.0,"v":120000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"El Valle","vm2":76.92},{"m":1980.0,"v":178200,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":90.0},{"m":1608.0,"v":67000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":41.67},{"m":983.32,"v":79900,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"El Valle","vm2":81.26},{"m":520.0,"v":48500,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":93.27},{"m":644.0,"v":79990,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"El Valle","vm2":124.21},{"m":215.0,"v":9900,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":46.05},{"m":6501.21,"v":360000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"El Valle","vm2":55.37},{"m":1320.0,"v":105000,"ru":"Rural","al":"Si","sb":"No","pl":"Plano","p":"El Valle","vm2":79.55},{"m":1685.0,"v":60770,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":36.07},{"m":2000.0,"v":175000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"El Valle","vm2":87.5},{"m":983.23,"v":79900,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"El Valle","vm2":81.26},{"m":1305.0,"v":650000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":498.08},{"m":985.0,"v":270000,"ru":"Urbano","al":"No","sb":"No","pl":"Plano","p":"El Batan","vm2":274.11},{"m":318.0,"v":470000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":1477.99},{"m":210.0,"v":161000,"ru":"Urbano","al":"No","sb":"No","pl":"Plano","p":"El Batan","vm2":766.67},{"m":294.0,"v":230000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":782.31},{"m":453.0,"v":180000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Irregular","p":"San Joaquin","vm2":397.35},{"m":350.0,"v":130000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":371.43},{"m":4495.0,"v":900000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":200.22},{"m":570.0,"v":295000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":517.54},{"m":1800.0,"v":52000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"San Joaquin","vm2":28.89},{"m":570.0,"v":295000,"ru":"Urbano","al":"Si","sb":"No","pl":"Plano","p":"El Batan","vm2":517.54},{"m":432.0,"v":125000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":289.35},{"m":2468.0,"v":475000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"El Batan","vm2":192.46},{"m":246.0,"v":179000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":727.64},{"m":283.0,"v":350000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"El Batan","vm2":1236.75},{"m":1600.0,"v":192000,"ru":"Rural","al":"Si","sb":"No","pl":"Irregular","p":"Turi","vm2":120.0},{"m":6920.0,"v":400000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Turi","vm2":57.8},{"m":5600.0,"v":550000,"ru":"Urbano","al":"No","sb":"No","pl":"Irregular","p":"Turi","vm2":98.21},{"m":240.0,"v":20000,"ru":"Urbano","al":"No","sb":"No","pl":"Plano","p":"Turi","vm2":83.33},{"m":246.25,"v":38000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Turi","vm2":154.31},{"m":375.0,"v":30000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Turi","vm2":80.0},{"m":1749.0,"v":310000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Turi","vm2":177.24},{"m":462.0,"v":20000,"ru":"Urbano","al":"Si","sb":"Si","pl":"Plano","p":"Turi","vm2":43.29},{"m":1500.0,"v":42000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Turi","vm2":28.0},{"m":1900.0,"v":35000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Turi","vm2":18.42},{"m":766.0,"v":160000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Turi","vm2":208.88},{"m":224.0,"v":28500,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Turi","vm2":127.23},{"m":2812.0,"v":450000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Turi","vm2":160.03},{"m":670.0,"v":52000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Turi","vm2":77.61},{"m":240.0,"v":20000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Turi","vm2":83.33},{"m":5000.0,"v":250000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Turi","vm2":50.0},{"m":769.88,"v":84000,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Turi","vm2":109.11},{"m":598.94,"v":164000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Turi","vm2":273.82},{"m":1800.0,"v":640000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Turi","vm2":355.56},{"m":293.0,"v":75000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Turi","vm2":255.97},{"m":213.0,"v":16036,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":75.29},{"m":315.0,"v":20265,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":64.33},{"m":207.0,"v":20265,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":97.9},{"m":1230.4,"v":25000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Santa Isabel","vm2":20.32},{"m":336.0,"v":25200,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":75.0},{"m":345.0,"v":25939,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":75.19},{"m":345.0,"v":26483,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":76.76},{"m":361.0,"v":27097,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":75.06},{"m":454.0,"v":34056,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":75.01},{"m":958.0,"v":45000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":46.97},{"m":1247.0,"v":47000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":37.69},{"m":1060.0,"v":47697,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":45.0},{"m":2758.0,"v":48000,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":17.4},{"m":4200.0,"v":48500,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":11.55},{"m":3517.0,"v":59789,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":17.0},{"m":4005.0,"v":56070,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":14.0},{"m":1956.0,"v":58960,"ru":"Rural","al":"No","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":30.14},{"m":2500.0,"v":75000,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":30.0},{"m":2522.0,"v":75664,"ru":"Rural","al":"Si","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":30.0},{"m":1766.0,"v":76000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":43.04},{"m":1597.0,"v":130000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":81.4},{"m":1969.0,"v":118146,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Santa Isabel","vm2":60.0},{"m":9691.0,"v":115000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Santa Isabel","vm2":11.87},{"m":5000.0,"v":90000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Santa Isabel","vm2":18.0},{"m":3009.0,"v":144990,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":48.19},{"m":4200.0,"v":48500,"ru":"Rural","al":"Si","sb":"Si","pl":"Irregular","p":"Santa Isabel","vm2":11.55},{"m":6660.0,"v":150000,"ru":"Rural","al":"No","sb":"No","pl":"Irregular","p":"Santa Isabel","vm2":22.52},{"m":5000.0,"v":90000,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Santa Isabel","vm2":18.0},{"m":1956.0,"v":58860,"ru":"Rural","al":"No","sb":"No","pl":"Plano","p":"Santa Isabel","vm2":30.09},{"m":5000.0,"v":250000,"ru":"Rural","al":"No","sb":"Si","pl":"Plano","p":"Santa Isabel","vm2":50.0}];
+
+D.forEach((r,i)=>{r.url=["https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-tarqui-sector-rosa-de-oro-145190050.html?n_src=Listado&n_pg=1&n_pos=1","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-conjunto-privado.-a-15-minutos-de-146818628.html?n_src=Listado&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-tarqui-sector-santa-rosa-145187571.html?n_src=Listado&n_pg=1&n_pos=3","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-a-excelente-precio-a-minutos-de-cuenca.-147543653.html?n_src=Listado&n_pg=1&n_pos=6","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-de-oportunidad-en-ranco-alegre-en-148488506.html?n_src=Listado&n_pg=1&n_pos=7","https://www.plusvalia.com/propiedades/clasificado/vecltein--terreno-en-venta-gran-oportunidad-de-inversion!-148491609.html?n_src=Listado&n_pg=1&n_pos=6","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-chaullayacu-tarqui-147925705.html?n_src=Listado&n_pg=1&n_pos=7","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-tarqui-sector-carmen-de-tarqui-147934775.html?n_src=Listado&n_pg=1&n_pos=8","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-conjunto-exclusivo-zhucay-tarqui-146248529.html?n_src=Listado&n_pg=1&n_pos=9","https://www.plusvalia.com/propiedades/clasificado/vecltein--tu-oportunidad-de-inversion-en-tarqui!-147677822.html?n_src=Listado&n_pg=1&n_pos=10","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-sector-zhucay-146258397.html?n_src=Listado&n_pg=1&n_pos=11","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-sector-tarqui-146249643.html?n_src=Listado&n_pg=1&n_pos=12","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-terreno-en-zhucay-via-tutupali-148251743.html?n_src=Listado&n_pg=1&n_pos=13","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-de-2-256-m-sup2--en-venta-tarqui-cuenca-147563107.html?n_src=Listado&n_pg=1&n_pos=14","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-tarqui-146247399.html?n_src=Listado&n_pg=1&n_pos=15","https://www.plusvalia.com/propiedades/clasificado/vecltein-tarqui-venta-de-01-hectarea-de-terreno-con-casa-144969899.html?n_src=Listado&n_pg=1&n_pos=17","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-en-tarqui-147583664.html?n_src=Listado&n_pg=1&n_pos=19","https://casas.mitula.ec/adform/24301-256-7679-820d24509292-bea6-199352d-186d?page=1&pos=8&t_sec=1&t_pvid=63bd2bba-d412-4068-9781-3ea2d86a71d8&hd=false","https://www.properati.com.ec/detalle/14032-32-7d65-fcef3af9f134-192931a-852d-7025","https://www.properati.com.ec/detalle/14032-32-f60e-9731ea95ab37-19b23ad-876f-7394","https://www.plusvalia.com/propiedades/clasificado/veclcain-casa-en-venta.-63564314.html?n_src=Listado&n_pg=1&n_pos=42","Terrenos de 1200 m² en Venta en El Sector de Tutupali Tarqui - Cuenca, Azuay - Plusvalía","En Venta Excelente Terreno en La Urbanización Sina, Azuay - Plusvalía","Propiedad Ganadera en Venta en Nero Yanasacha, Azuay - Plusvalía","En Tarqui Terreno Plano en Venta con Frente a La Vía, Azuay - Plusvalía","https://www.plusvalia.com/propiedades/clasificado/veclhqin-tutupali-venta-de-02-ha-de-terreno-para-sembrios-o-141911057.html?n_src=Listado&n_pg=1&n_pos=26","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-en-tarqui-147583664.html?n_src=Listado&n_pg=1&n_pos=27","Hermoso Terreno en Tutupali Chico, Cerca del Sector de Tarqui, Azuay - Plusvalía","https://www.plusvalia.com/propiedades/clasificado/vecltein-venta-de-terreno-de-8-hectareas-con-bosque-de-pino-en-145054544.html?n_src=Listado&n_pg=1&n_pos=32","https://www.plusvalia.com/propiedades/clasificado/vecltein--oportunidad-unica-en-tarqui!-terreno-en-urbanizacion-146996274.html?n_src=Listado&n_pg=1&n_pos=36","https://www.icasas.ec/propiedad/7e02-b30d-7180d836-a3eb219e95d3-1274","https://casas.mitula.ec/adform/24301-256-12ee-13889e575bb9-8139-13a720d0-5903?page=1&pos=22&t_sec=1&t_pvid=1e9f4ab5-1e41-44c1-9bc3-88e849586cd8&hd=false","https://www.properati.com.ec/detalle/14032-32-5825-e99fb94bc2c2-76c77d30-838d-120e","https://www.icasas.ec/propiedad/7bb3-991d-cc291116-1315f4a8cc81-1f8e","https://www.icasas.ec/propiedad/f9fe-a07a-66f9dace-52ee935977b-4fc6","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-ricaurte-azuay-u4115034","https://www.icasas.ec/propiedad/271079","https://www.icasas.ec/propiedad/4a1b-99d9-1990ccd-60fa46071a86-7ffd","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-ricaurte-azuay-u5927767","https://www.icasas.ec/propiedad/270470","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-sector-san-joaquin-406-m-sup2-148313440.html?n_src=Listado&n_pg=1&n_pos=1","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-san-joaquin-146258381.html?n_src=Listado&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-cerca-al-tenis-club-en-venta-esquinero-148508293.html?n_src=Listado&n_pg=1&n_pos=3","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-lote-en-cuenca-sector-altos-de-san-joaquin-142879325.html?n_src=Listado&n_pg=1&n_pos=5","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta.-63574995.html?n_src=Listado&n_pg=1&n_pos=7","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-grande-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/veclcain-gran-oferta-de-terreno-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/veclcain-mega-terreno-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-zona-residencial-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-con-servicios-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-de-venta-en-urbanizacion-prado-rio-66758351.html?n_src=Listado&n_pg=1&n_pos=13","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-zona-residencial-y-comercial-148426233.html?n_src=Listado&n_pg=1&n_pos=12","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-san-jose-de-san-joaquin-63165425.html?n_src=Listado&n_pg=1&n_pos=11","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-exclusivo-sector:-san-joaquin-145197234.html?n_src=Listado&n_pg=1&n_pos=10","https://www.plusvalia.com/propiedades/clasificado/vecltein-en-san-joaquin-terreno-comercial-con-frente-a-la-145661359.html?n_src=Listado&n_pg=1&n_pos=8","https://www.properati.com.ec/detalle/14032-32-e397-777eb7f01706-19aa1d2-8a9a-702e","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-con-frente-a-la-autopista-cerca-58923324.html?n_src=Listado&n_pg=1&n_pos=9&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.properati.com.ec/detalle/14032-32-84f8-98ef40691d71-19ab70d-bd88-736d","https://www.properati.com.ec/detalle/14032-32-6ccd-20b24c95fb71-192592f-88d7-7acf","https://www.properati.com.ec/detalle/14032-32-5416-f6d6992f0a34-fdd95193-81ca-3610","https://www.facebook.com/share/1EMXZUzSoC/?mibextid=wwXIfr","https://www.facebook.com/share/1Bx2uGG2Wz/?mibextid=wwXIfr","https://www.facebook.com/share/1FCKX8EHyq/?mibextid=wwXIfr","https://www.facebook.com/share/17mar8izST/?mibextid=wwXIfr","https://www.facebook.com/share/1AJ3L9j8aG/?mibextid=wwXIfr","https://www.icasas.ec/propiedad/85f5-b5c8-1993b21-bc2f2400e660-7330","https://www.icasas.ec/propiedad/5104-a1a4-1907584-288b53b05e0f-7f5a","https://www.icasas.ec/propiedad/3cd9-9402-190757d-a80a2a4d38c0-726b","https://www.icasas.ec/propiedad/964d-bcce-1964640-93160e2bb03b-7c3c","https://www.icasas.ec/propiedad/214d-9a36-7d20c679-46bddc52f614-4cd5","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=1","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=2","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=3","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=4","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=5","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=6","https://www.properati.com.ec/detalle/14032-32-e22c-73e97a495bd6-19ab6cc-8b19-75f1","https://www.properati.com.ec/detalle/14032-32-ae3-cce3e17d8da-19a8456-a618-70b9","https://www.properati.com.ec/detalle/14032-32-e60a-8c0cb0e5e29c-19935ba-98a6-739f","https://www.properati.com.ec/detalle/14032-32-a1-62357b9e59a0-19866bb-8057-70bc","https://www.properati.com.ec/detalle/14032-32-116a-434f4a577c6f-bd95489f-8bcd-36f4","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=7","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=8","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=9","https://www.icasas.ec/propiedad/704c-8910-197c791-7074bc6f241a-739f","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=11","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=12","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=13","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=14","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=15","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan","https://www.icasas.ec/propiedad/9bd0-b983-1963b5a-403f65a5ad21-71f4","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-Plano-1.980-m-sup2--via-el-58846132.html?n_src=Listado&n_pg=1&n_pos=9","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-676-m-sup2--en-venta-camino-al-valle-148148234.html?n_src=Listado&n_pg=1&n_pos=10","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-el-valle-st3268-66566216.html?n_src=Listado&n_pg=1&n_pos=8","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-en-chilcapamba-con-servicios-basicos-148512012.html?n_src=Listado&n_pg=1&n_pos=7","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-1.608-m-sup2--sector-lagunas-del-sol-145154671.html?n_src=Listado&n_pg=1&n_pos=6","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-el-valle-cuenca-147637911.html?n_src=Listado&n_pg=1&n_pos=1","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-castilla-cruz-el-147931470.html?n_src=Listado&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/vecltein-venta-terreno-el-valle-cuenca.-147990274.html?n_src=Listado&n_pg=1&n_pos=3","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-con-excelente-vista-en-la-ciudad-de-cuenca-147113876.html?n_src=Listado&n_pg=1&n_pos=4","https://www.icasas.ec/propiedad/4b46-9bcf-1994486-1f278074b236-787e","https://www.icasas.ec/propiedad/7b4e-bf01-19b353b-4d12773c7d15-7bd2","https://www.icasas.ec/propiedad/fa6b-9cbd-812426d7-e0f62b1c38e5-4e49","https://www.icasas.ec/propiedad/271436","https://www.icasas.ec/propiedad/271175","https://www.icasas.ec/propiedad/57ad-890e-cd6a98c6-9e1f0273c7d6-3cc7","https://www.icasas.ec/propiedad/9f66-ab26-19981d4-cc7a3fe64d58-7a4c","https://www.icasas.ec/propiedad/270387","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-amplio-terreno-en-venta-sector-las-lagunas-de-el-valle-t271/5129/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-bonito-terreno-Plano-1980m2-va%C2%ADa-el-valle-%24178200dlrs/4219/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-hermoso-terreno-en-venta-1608m2-sector-lagunas-del-sol-el-valle/6955/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-terreno-en-venta-poloma-el-valle/7118/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-vendo-sitio-en-el-valle/252/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-venta-de-lotes-en-chilcapamba-listo-para-construir/5336/","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-valle-azuay-u4119549","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-en-venta-amplio-terreno-en-el-sector-el-valle-cuenca/4350/","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-venta-de-terreno-%E2%80%93-sector-castilla-cruz-el-valle-2/4281/","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-venta-de-terreno-en-el-valle-cuenca-ecuador/2553/","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-terreno-a-credito/1008/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-terreno-en-venta-poloma-el-valle/7118/","https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false","https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false","https://casas.trovit.com.ec/detail/46dc81a3-0a1d-3322-8ae5-2581facaa0e3?t_pvid=7ed5dd34-431e-46ad-afdc-0d1517182044&page=1&t_sec=1&pos=4&search_terms=bat%C3%A1n&origin=2&type=direct&trovit_type=10&search_terms=bat%C3%A1n","https://casas.trovit.com.ec/detail/01951ea4-7c2e-73e7-9e66-1fe80b0d842a?t_pvid=7ed5dd34-431e-46ad-afdc-0d1517182044&page=1&t_sec=1&pos=5&search_terms=bat%C3%A1n&origin=2&type=direct&trovit_type=10&search_terms=bat%C3%A1n","https://www.facebook.com/groups/gringo.cuenca/posts/2157998864607089/","Terreno en venta en El Batán | PROPERATI","https://www.properati.com.ec/detalle/14032-32-6ff4-65905dd29f2a-19707a5-b161-7442","https://www.properati.com.ec/detalle/14032-32-116a-434f4a577c6f-bd95489f-8bcd-36f4","https://www.properati.com.ec/detalle/14032-32-57d9-7ab2379e4ec0-578c045b-b05f-49a4","https://www.properati.com.ec/detalle/14032-32-9ea4-7bcb3044d46d-fe729d6b-90b4-30ed","https://www.icasas.ec/propiedad/583f-b0c5-578c04c1-7ab2379e4f26-4a0a","https://www.icasas.ec/propiedad/8755-b8b1-5b704e83-e295e6b26b98-4c8e","https://www.properati.com.ec/detalle/14032-32-dd54-2f17271edb85-79b360b3-92d0-3958","https://www.plusvalia.com/propiedades/clasificado/veclcain-bonita-villa-en-venta-sector-coliseo-mayor-cuenca-63048762.html?n_src=Listado&n_pg=1&n_pos=10","https://www.plusvalia.com/propiedades/clasificado/veclcain-casa-el-batan-147253188.html?n_src=Listado&n_pg=1&n_pos=15","https://www.icasas.ec/propiedad/eeed-ad77-190757f-33ea5588d7ee-7511","https://www.icasas.ec/propiedad/2c8-aa9e-197f5ca-14c526ad14-7605","https://casas.mitula.ec/adform/24301-256-7260-88423db469b3-bd1a-197d7ad-8197?page=1&pos=1&t_sec=1&t_pvid=d78113e6-1dff-4513-aa8e-94caab3c0e80&hd=false","https://casas.mitula.ec/adform/24301-256-49af-10845bfa3a1a-c06d-90ff907a-7c25?page=1&pos=18&t_sec=1&t_pvid=d78113e6-1dff-4513-aa8e-94caab3c0e80&hd=false","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-turi-venta-de-terreno-en-turi-cuenca-ecuador/2615/","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-turi-terrenos-de-venta-en-turi/4044/","https://www.icasas.ec/propiedad/6f50-a287-19a1c53-6f38c0d910c9-7469","https://www.icasas.ec/propiedad/7bab-bff3-90ff9000-10845bfa39a0-4935","https://casas.mitula.ec/adform/24301-256-7547-b75688abec48-826e-19172b6-8d5a?page=1&pos=2&t_sec=1&t_pvid=b607008f-9d3f-461c-8721-4d688e8286f1&hd=false","https://casas.mitula.ec/adform/24301-256-7101-e484f4b05b22-9d4d-19172d6-6151?page=1&pos=3&t_sec=1&t_pvid=b607008f-9d3f-461c-8721-4d688e8286f1&hd=false","venta Terreno Residencial en Turi, Cuenca (BRC21783)- icasas.ec","https://www.icasas.ec/propiedad/cbc0-83c4-c4559e38-1b4b827d58d7-49c5","https://www.icasas.ec/propiedad/270965","https://www.icasas.ec/propiedad/a942-93fe-19978fa-90ea7325aebc-787d","https://www.icasas.ec/propiedad/7bab-bff3-90ff9000-10845bfa39a0-4935","https://www.icasas.ec/propiedad/142f-bcab-1907580-de6360a38b62-7732","https://www.icasas.ec/propiedad/f7c8-8ac8-1991164-53cd148e0c45-7109","https://www.icasas.ec/propiedad/77f9-a664-19a9eb8-bcf78cbf9d8c-77db","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-la-autopista-146247899.html?n_src=Listado&n_pg=1&n_pos=1","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-a-poca-distancia-del-mirador-de-turi-147761833.html?n_src=Listado&n_pg=1&n_pos=5","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-9-14-145777469.html?n_src=Listado&n_pg=1&n_pos=1","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-6-18-145777305.html?n_src=Listado&n_pg=1&n_pos=2","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-6-19-145777368.html?n_src=Listado&n_pg=1&n_pos=3","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-paz-de-portovelo-yunguilla-146455477.html?n_src=Listado&n_pg=1&n_pos=4","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-5-1-3-145780382.html?n_src=Listado&n_pg=1&n_pos=5","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-145777503.html?n_src=Listado&n_pg=1&n_pos=6","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-145780312.html?n_src=Listado&n_pg=1&n_pos=7","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-5-1-1-145780223.html?n_src=Listado&n_pg=1&n_pos=8","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-8-1-145739259.html?n_src=Listado&n_pg=1&n_pos=9","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-yunguilla-a-pocos-m-de-la-via-147945498.html?n_src=Listado&n_pg=1&n_pos=10","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-san-antonio-yunguilla-147434506.html?n_src=Listado&n_pg=1&n_pos=11","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-de-terreno-en-venta-en-catavina-148267647.html?n_src=Listado&n_pg=1&n_pos=12","https://www.plusvalia.com/propiedades/clasificado/vecltein-en-venta-terreno-de-2758-en-yunguilla-san-nicolas-147541669.html?n_src=Listado&n_pg=1&n_pos=13","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-de-venta-sector-rircay-yunguilla-t467-147655569.html?n_src=Listado&n_pg=1&n_pos=14","http://plusvalia.com/propiedades/clasificado/vecltein-hermosos-lotes-en-venta-en-yungilla-146258351.html?n_src=Listado&n_pg=1&n_pos=15","https://www.plusvalia.com/propiedades/clasificado/vecltein-espectaculares-terrenos-en-venta.-en-la-mejor-zona-63843968.html?n_src=Listado&n_pg=1&n_pos=16","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-3-lotes-de-terreno-en-yunguilla-sector-los-147927057.html?n_src=Listado&n_pg=1&n_pos=17","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-de-venta-sector-yunguilla-t409-147791738.html?n_src=Listado&n_pg=1&n_pos=18","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-de-venta-en-yunguilla-azuay-sector-parque-143422301.html?n_src=Listado&n_pg=1&n_pos=19","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-lote-en-yunguilla-sector-san-antonio-147434789.html?n_src=Listado&n_pg=1&n_pos=20","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-con-casa-de-eventos-yunguilla-147633238.html?n_src=Listado&n_pg=1&n_pos=24&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-con-todas-las-obras-en-yunguilla-143826861.html?n_src=Listado&n_pg=1&n_pos=23&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-lentag-yunguilla-146981103.html?n_src=Listado&n_pg=1&n_pos=22&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-yunguilla-a-$18-el-m-sup2-146994925.html?n_src=Listado&n_pg=1&n_pos=21&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-lote-en-yunguilla-sector-san-antonio-147434789.html?n_src=Listado&n_pg=1&n_pos=20&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-de-venta-sector-rircay-yunguilla-t467-147655569.html?n_src=Listado&n_pg=1&n_pos=32&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein--terreno-en-venta-en-yunguilla!-zona-de-alta-plusvalia-146919442.html?n_src=Listado&n_pg=1&n_pos=31&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-yunguilla-a-$18-el-m-sup2-146994925.html?n_src=Listado&n_pg=1&n_pos=30&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-3-lotes-de-terreno-en-yunguilla-sector-los-147927057.html?n_src=Listado&n_pg=1&n_pos=29&utm_source=share&utm_medium=copyLink&utm_campaign=property_share","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-exclusivo-en-venta-5.000-m-sup2--lotizable-la-147931364.html?n_src=Listado&n_pg=1&n_pos=28&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"][i]});
+
+const PAR=['El Batán','El Valle','Ricaurte','San Joaquín','Santa Isabel','Tarqui','Turi'];
+const COL={
+  'El Batán':'#2563eb',
+  'El Valle':'#059669',
+  'Ricaurte':'#d97706',
+  'San Joaquín':'#0284c7',
+  'Santa Isabel':'#7c3aed',
+  'Tarqui':'#0d9488',
+  'Turi':'#e11d48'
+};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+D.forEach(r=>{r.p=PAR.find(x=>norm(x)==norm(r.p))||r.p});
+
+const TC={'El Batán':'#1f4e79','El Valle':'#2f8f9d','Ricaurte':'#6c8ead','San Joaquín':'#b08d57','Santa Isabel':'#7a5c8e','Tarqui':'#5b8c5a','Turi':'#b5524f'};
+const LAB={v:'Valor Comercial (USD)',m:'Superficie / Metraje (m²)',vm2:'Valor Unitario (USD/m²)'};
+const sel=new Set(),rsel=new Set(PAR);
+let distMode='both';
+const $=id=>document.getElementById(id);
+
+function chartTheme(){
+  const dk=document.body.classList.contains('dark');
+  return{
+    paper:dk?'#111827':'#ffffff',
+    plot:dk?'#0f172a':'#fafcff',
+    grid:dk?'#1f2937':'#f1f5f9',
+    text:dk?'#e2e8f0':'#334155',
+    ink:dk?'#f8fafc':'#0f172a'
+  };
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const dk=document.body.classList.contains('dark');
+  $('theme-toggle').textContent=dk?'☀️ Claro':'🌙 Oscuro';
+  upd();
+}
+
+/* FUNCIONES ESTADÍSTICAS */
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+const quant=(a,q)=>{
+  if(!a.length)return NaN;
+  const b=[...a].sort((x,y)=>x-y),pos=(b.length-1)*q,base=Math.floor(pos),rest=pos-base;
+  return b[base+1]!==undefined?b[base]+rest*(b[base+1]-b[base]):b[base];
+};
+const med=a=>quant(a,0.5);
+const iqr=a=>quant(a,0.75)-quant(a,0.25);
+const rng=a=>a.length?Math.max(...a)-Math.min(...a):NaN;
+const variance=a=>{if(a.length<2)return NaN;const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
+const sd=a=>Math.sqrt(variance(a));
+function skew(a){const n=a.length;if(n<3)return NaN;const m=mean(a),s=sd(a);return n/((n-1)*(n-2))*a.reduce((t,x)=>t+((x-m)/s)**3,0)}
+function kurt(a){const n=a.length;if(n<4)return NaN;const m=mean(a),s=sd(a);return n*(n+1)/((n-1)*(n-2)*(n-3))*a.reduce((t,x)=>t+((x-m)/s)**4,0)-3*(n-1)**2/((n-2)*(n-3))}
+const f=(x,d=2)=>isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
+
+/* ==========================================================================
+   DETECCIÓN, VISUALIZACIÓN Y EXCLUSIÓN DE ATÍPICOS (DISPERSIÓN Y REGRESIÓN)
+   ========================================================================== */
+D.forEach((r,idx)=>{r._id=idx});
+const manualExcl1=new Set();
+const manualExcl2=new Set();
+
+function toggleOutPanel(id){
+  const el=$(id);
+  if(!el)return;
+  el.classList.toggle('open');
+  const btnId=id==='out1-panel'?'out1-toggle-btn':'out2-toggle-btn';
+  if($(btnId))$(btnId).textContent=el.classList.contains('open')?'🙈 Ocultar atípicos':'👁️ Visualizar atípicos';
+}
+
+function getBounds(arr,method){
+  if(!arr.length)return{lo:-Infinity,hi:Infinity,desc:'–'};
+  if(method==='z3'){
+    const m=mean(arr),s=sd(arr);
+    return{lo:m-3*s,hi:m+3*s,desc:`[μ−3s = ${f(m-3*s,1)}, μ+3s = ${f(m+3*s,1)}]`};
+  }
+  const mult=method==='iqr3'?3:1.5;
+  const q1=quant(arr,0.25),q3=quant(arr,0.75),iq=q3-q1;
+  const lo=q1-mult*iq,hi=q3+mult*iq;
+  return{lo,hi,desc:`Q1=${f(q1,1)} · Q3=${f(q3,1)} · IQR=${f(iq,1)} → Lím: [${f(Math.max(0,lo),1)}, ${f(hi,1)}]`};
+}
+
+function evalDispOutliers(baseRows){
+  const v=$('fv')?$('fv').value:'v';
+  const method=$('out1-method')?$('out1-method').value:'iqr';
+  const excl=$('out1-excl')?$('out1-excl').checked:false;
+  const activePar=sel.size?PAR.filter(p=>sel.has(p)):PAR;
+  const scopeRows=baseRows.filter(r=>activePar.includes(r.p));
+  const vals=scopeRows.map(r=>r[v]);
+  const b=getBounds(vals,method);
+  const outIds=new Set();
+  const outList=[];
+  scopeRows.forEach(r=>{
+    const val=r[v];
+    if(val<b.lo||val>b.hi){
+      outIds.add(r._id);
+      outList.push({r,reason:val>b.hi?'Superior (> Lím. Sup.)':'Inferior (< Lím. Inf.)'});
+    }
+  });
+  if($('out1-badge')){
+    const bdg=$('out1-badge');
+    bdg.className='outlier-badge'+(outList.length?'':' ok');
+    bdg.textContent=outList.length?`⚠️ ${outList.length} atípico(s) en ${LAB[v].split(' (')[0]}`:'✓ Sin atípicos detectados';
+  }
+  if($('out1-limits'))$('out1-limits').innerHTML=`<b>${LAB[v]}:</b> ${b.desc}`;
+  if($('out1-tbl')){
+    if(!outList.length){
+      $('out1-tbl').innerHTML='<div style="padding:10px;color:var(--muted);font-size:.75rem">No hay valores atípicos bajo el criterio seleccionado.</div>';
+    }else{
+      let h='<table><tr><th>Excluir</th><th>ID</th><th>Parroquia</th><th>Zona</th><th>Metraje (m²)</th><th>Valor (USD)</th><th>Valor/m²</th><th>Condición</th></tr>';
+      outList.forEach(({r,reason})=>{
+        const isEx=excl||manualExcl1.has(r._id);
+        h+=`<tr>
+          <td style="text-align:center"><input type="checkbox" ${isEx?'checked':''} ${excl?'disabled':''} onchange="toggleManualOut(1,${r._id},this.checked)"></td>
+          <td>#${r._id+1}</td>
+          <td>${r.p}</td>
+          <td>${r.ru}</td>
+          <td>${f(r.m,1)}</td>
+          <td>$${f(r.v,0)}</td>
+          <td>$${f(r.vm2,2)}</td>
+          <td><span class="tag-out">${reason}</span></td>
+        </tr>`;
+      });
+      $('out1-tbl').innerHTML=h+'</table>';
+    }
+  }
+  const activeExcl=new Set(manualExcl1);
+  if(excl)outIds.forEach(id=>activeExcl.add(id));
+  return{outIds,outList,activeExcl,bounds:b};
+}
+
+function evalRegOutliers(baseRows){
+  const method=$('out2-method')?$('out2-method').value:'iqr_xy';
+  const excl=$('out2-excl')?$('out2-excl').checked:false;
+  const outIds=new Set();
+  const outList=[];
+  let desc='';
+  if(baseRows.length>=4){
+    if(method==='res3'){
+      const x=baseRows.map(r=>r.m),y=baseRows.map(r=>r.v),n=baseRows.length,mx=mean(x),my=mean(y);
+      const cov=x.reduce((s,xi,i)=>s+(xi-mx)*(y[i]-my),0)/(n-1),b=cov/sd(x)**2,a=my-b*mx;
+      const e=baseRows.map((q,i)=>y[i]-(a+b*x[i]));
+      const rmse=Math.sqrt(e.reduce((s,ei)=>s+ei*ei,0)/n);
+      const thr=2.5*rmse;
+      desc=`Residuo |y − ŷ| > 2.5·RMSE ($${f(thr,0)} USD)`;
+      baseRows.forEach((r,i)=>{
+        if(Math.abs(e[i])>thr){
+          outIds.add(r._id);
+          outList.push({r,reason:e[i]>0?`Subvalorado (+$${f(e[i],0)})`:`Sobrevalorado (−$${f(Math.abs(e[i]),0)})`});
+        }
+      });
+    }else{
+      const mKey=method==='iqr3_xy'?'iqr3':'iqr';
+      const bm=getBounds(baseRows.map(r=>r.m),mKey);
+      const bv=getBounds(baseRows.map(r=>r.v),mKey);
+      desc=`Metraje ≤ ${f(bm.hi,0)} m² y Valor ≤ $${f(bv.hi,0)} USD`;
+      baseRows.forEach(r=>{
+        const badM=r.m<bm.lo||r.m>bm.hi;
+        const badV=r.v<bv.lo||r.v>bv.hi;
+        if(badM||badV){
+          outIds.add(r._id);
+          const why=badM&&badV?'Metraje y Valor atípicos':(badM?'Metraje atípico':'Valor atípico');
+          outList.push({r,reason:why});
+        }
+      });
+    }
+  }
+  if($('out2-badge')){
+    const bdg=$('out2-badge');
+    bdg.className='outlier-badge'+(outList.length?'':' ok');
+    bdg.textContent=outList.length?`⚠️ ${outList.length} atípico(s) en regresión`:'✓ Sin atípicos detectados';
+  }
+  if($('out2-limits'))$('out2-limits').innerHTML=`<b>Criterio activo:</b> ${desc||'–'}`;
+  if($('out2-tbl')){
+    if(!outList.length){
+      $('out2-tbl').innerHTML='<div style="padding:10px;color:var(--muted);font-size:.75rem">No se detectaron puntos atípicos bajo este criterio.</div>';
+    }else{
+      let h='<table><tr><th>Excluir</th><th>ID</th><th>Parroquia</th><th>Zona</th><th>Metraje (m²)</th><th>Valor (USD)</th><th>Valor/m²</th><th>Diagnóstico</th></tr>';
+      outList.forEach(({r,reason})=>{
+        const isEx=excl||manualExcl2.has(r._id);
+        h+=`<tr>
+          <td style="text-align:center"><input type="checkbox" ${isEx?'checked':''} ${excl?'disabled':''} onchange="toggleManualOut(2,${r._id},this.checked)"></td>
+          <td>#${r._id+1}</td>
+          <td>${r.p}</td>
+          <td>${r.ru}</td>
+          <td>${f(r.m,1)}</td>
+          <td>$${f(r.v,0)}</td>
+          <td>$${f(r.vm2,2)}</td>
+          <td><span class="tag-out">${reason}</span></td>
+        </tr>`;
+      });
+      $('out2-tbl').innerHTML=h+'</table>';
+    }
+  }
+  const activeExcl=new Set(manualExcl2);
+  if(excl)outIds.forEach(id=>activeExcl.add(id));
+  return{outIds,outList,activeExcl};
+}
+
+function toggleManualOut(tabNum,id,checked){
+  const set=tabNum===1?manualExcl1:manualExcl2;
+  checked?set.add(id):set.delete(id);
+  tabNum===1?upd():reg();
+}
+
+function filt(){
+  const g=id=>$(id).value;
+  const budget=Number(g('fbudget')),minm=Number(g('fminm')),maxm=Number(g('fmaxm')),maxvm2=Number(g('fmaxvm2'));
+  return D.filter(r=>(!g('fru')||r.ru==g('fru'))&&(!g('fal')||r.al==g('fal'))&&(!g('fsb')||r.sb==g('fsb'))&&(!g('fpl')||r.pl==g('fpl'))&&
+    (!g('fbudget')||r.v<=budget)&&(!g('fminm')||r.m>=minm)&&(!g('fmaxm')||r.m<=maxm)&&(!g('fmaxvm2')||r.vm2<=maxvm2));
+}
+
+/* ==========================================================================
+   MAPA VECTORIAL HD DE LA DIVISIÓN POLÍTICA DEL AZUAY
+   ========================================================================== */
+const CANTONES=[
+  {n:'CUENCA',lx:275,ly:145,pol:'#c4b5fd',eje:'#dbeafe',rel:'#d1fae5',d:'M 178,42 L 222,68 L 285,84 L 352,115 L 402,135 L 415,168 L 392,202 L 358,225 L 330,256 L 288,252 L 258,224 L 225,212 L 185,204 L 145,192 L 105,182 L 96,148 L 122,115 L 148,74 Z'},
+  {n:'PAUTE',lx:432,ly:112,pol:'#94a3b8',eje:'#cbd5e1',rel:'#cbd5e1',d:'M 402,135 L 424,95 L 468,78 L 495,94 L 482,126 L 448,142 L 415,168 Z'},
+  {n:'SEVILLA DE ORO',lx:546,ly:84,pol:'#fbcfe8',eje:'#e2e8f0',rel:'#e2e8f0',d:'M 495,94 L 535,54 L 582,62 L 598,88 L 560,118 L 512,128 L 482,126 Z'},
+  {n:'GUACHAPALA',lx:490,ly:124,pol:'#86efac',eje:'#dbeafe',rel:'#bbf7d0',d:'M 448,142 L 482,126 L 512,128 L 502,150 L 462,154 Z'},
+  {n:'EL PAN',lx:515,ly:148,pol:'#fde047',eje:'#fef3c7',rel:'#fef08a',d:'M 502,150 L 512,128 L 542,142 L 528,174 L 495,168 Z'},
+  {n:'GUALACEO',lx:446,ly:184,pol:'#7dd3fc',eje:'#e0f2fe',rel:'#bae6fd',d:'M 415,168 L 448,142 L 462,154 L 495,168 L 486,214 L 436,222 L 392,202 Z'},
+  {n:'CHORDELEG',lx:478,ly:234,pol:'#fdba74',eje:'#ffedd5',rel:'#fed7aa',d:'M 436,222 L 486,214 L 504,244 L 464,258 L 434,244 Z'},
+  {n:'SÍGSIG',lx:412,ly:286,pol:'#fca5a5',eje:'#fee2e2',rel:'#fecaca',d:'M 392,202 L 436,222 L 434,244 L 464,258 L 445,308 L 385,326 L 348,292 L 358,225 Z'},
+  {n:'SAN FERNANDO',lx:244,ly:256,pol:'#fde047',eje:'#fef9c3',rel:'#fef08a',d:'M 225,212 L 258,224 L 270,268 L 234,284 L 214,252 Z'},
+  {n:'GIRÓN',lx:298,ly:288,pol:'#9ca3af',eje:'#e2e8f0',rel:'#d1d5db',d:'M 258,224 L 288,252 L 330,256 L 358,225 L 348,292 L 298,314 L 262,298 L 270,268 Z'},
+  {n:'SANTA ISABEL',lx:186,ly:244,pol:'#94a3b8',eje:'#cbd5e1',rel:'#cbd5e1',d:'M 105,182 L 145,192 L 185,204 L 225,212 L 214,252 L 234,284 L 262,298 L 224,334 L 175,324 L 154,282 L 116,246 L 88,214 Z'},
+  {n:'CAMILO PONCE E.',lx:68,ly:232,pol:'#fed7aa',eje:'#f1f5f9',rel:'#ffedd5',d:'M 52,206 L 96,182 L 105,182 L 88,214 L 116,246 L 74,258 L 44,234 Z'},
+  {n:'PUCARÁ',lx:132,ly:306,pol:'#bef264',eje:'#ecfccb',rel:'#d9f99d',d:'M 74,258 L 116,246 L 154,282 L 175,324 L 146,352 L 86,348 L 72,302 Z'},
+  {n:'NABÓN',lx:328,ly:348,pol:'#86efac',eje:'#dcfce7',rel:'#bbf7d0',d:'M 262,298 L 298,314 L 348,292 L 385,326 L 364,378 L 295,388 L 246,364 L 224,334 Z'},
+  {n:'OÑA',lx:308,ly:418,pol:'#93c5fd',eje:'#dbeafe',rel:'#bfdbfe',d:'M 246,364 L 295,388 L 342,382 L 334,436 L 298,452 L 268,412 Z'}
+];
+
+const PAR_MAP={
+  'Ricaurte':     {x:376,y:152,lx:448,ly:136,canton:'Cuenca'},
+  'El Batán':     {x:356,y:168,lx:276,ly:152,canton:'Cuenca'},
+  'San Joaquín':  {x:342,y:176,lx:262,ly:182,canton:'Cuenca'},
+  'Turi':         {x:362,y:186,lx:282,ly:210,canton:'Cuenca'},
+  'El Valle':     {x:380,y:192,lx:454,ly:196,canton:'Cuenca'},
+  'Tarqui':       {x:346,y:212,lx:268,ly:238,canton:'Cuenca'},
+  'Santa Isabel': {x:188,y:276,lx:124,ly:298,canton:'Santa Isabel'}
+};
+
+let mapTheme='politico';
+let vBox={x:15,y:25,w:610,h:445};
+
+function lerpColor(t){
+  const stops=[[122,168,204],[31,78,121],[15,28,52]];
+  const s=t<=0.5?0:1,lt=t<=0.5?t*2:(t-0.5)*2;
+  const c=stops[s].map((v,i)=>Math.round(v+(stops[s+1][i]-v)*lt));
+  return`rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+function setVBox(nx,ny,nw,nh){
+  nw=Math.max(150,Math.min(640,nw));
+  nh=nw*(480/640);
+  nx=Math.max(-20,Math.min(660-nw,nx));
+  ny=Math.max(-10,Math.min(490-nh,ny));
+  vBox={x:nx,y:ny,w:nw,h:nh};
+  $('azuay-map').setAttribute('viewBox',`${nx.toFixed(1)} ${ny.toFixed(1)} ${nw.toFixed(1)} ${nh.toFixed(1)}`);
+}
+function stepZoom(factor){
+  const cx=vBox.x+vBox.w/2,cy=vBox.y+vBox.h/2;
+  const nw=vBox.w/factor,nh=vBox.h/factor;
+  setVBox(cx-nw/2,cy-nh/2,nw,nh);
+}
+function zoomCuenca(){setVBox(215,105,295,221)}
+function zoomAzuay(){setVBox(15,25,610,445)}
+
+function drawMap(F){
+  const v=$('fv').value,vals={},cnts={};
+  PAR.forEach(p=>{
+    const a=F.filter(r=>r.p==p).map(r=>r[v]);
+    vals[p]=a.length?mean(a):NaN;
+    cnts[p]=a.length;
+  });
+  const ok=Object.values(vals).filter(isFinite);
+  const mn=ok.length?Math.min(...ok):0,mx=ok.length?Math.max(...ok):1;
+  const maxN=Math.max(...Object.values(cnts),1);
+  $('leg-min').textContent=(v!=='m'?'$':'')+f(mn,0)+(v==='m'?' m²':'');
+  $('leg-max').textContent=(v!=='m'?'$':'')+f(mx,0)+(v==='m'?' m²':'');
+
+  const bgFill=mapTheme==='ejecutivo'?'#f1f5f9':(mapTheme==='relieve'?'#e0f2fe':'#dbeafe');
+  const strokeCol=mapTheme==='politico'?'#ffffff':'#94a3b8';
+
+  let svg=`<defs>
+    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(15,23,42,0.05)" stroke-width="0.7"/>
+    </pattern>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect x="-100" y="-100" width="840" height="680" fill="${bgFill}"/>
+  <rect x="-100" y="-100" width="840" height="680" fill="url(#gridPat)"/>`;
+
+  CANTONES.forEach(c=>{
+    const NEU=['#c9d3df','#d7dee8','#bcc8d6'];const fill=NEU[CANTONES.indexOf(c)%3];
+    svg+=`<path d="${c.d}" fill="${fill}" fill-opacity="${mapTheme==='politico'?'0.78':'0.9'}" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  });
+
+  svg+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 162,62 Q 245,120 356,168 T 346,212 Q 305,268 298,288 T 318,365 L 302,438" stroke="#8a3b3b" stroke-width="2" opacity="0.82"/>
+    <path d="M 346,212 Q 268,242 225,256 T 188,276 Q 125,255 68,232" stroke="#8a3b3b" stroke-width="2" opacity="0.82"/>
+    <path d="M 356,168 Q 405,142 432,112 T 546,84" stroke="#1f4e79" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.75"/>
+    <path d="M 380,192 Q 420,190 446,184 T 478,234 L 412,286" stroke="#1f4e79" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.75"/>
+  </g>`;
+
+  CANTONES.forEach(c=>{
+    const isMain=c.n==='CUENCA'||c.n==='SANTA ISABEL';
+    svg+=`<text x="${c.lx}" y="${c.ly}" text-anchor="middle" font-size="${isMain?9.5:6.5}" font-weight="${isMain?800:700}" fill="${isMain?'#1e293b':'#475569'}" opacity="${isMain?0.85:0.65}" pointer-events="none" letter-spacing="0.04em">${c.n}</text>`;
+  });
+
+  PAR.forEach(p=>{
+    const info=PAR_MAP[p],val=vals[p],n=cnts[p];
+    const t=isFinite(val)?(val-mn)/((mx-mn)||1):0;
+    const fillCol=isFinite(val)?lerpColor(t):'#94a3b8';
+    const isSel=sel.has(p);
+    const dimmed=sel.size>0&&!isSel;
+    const r=8+(n/maxN)*9;
+    const valStr=isFinite(val)?(v!=='m'?'$':'')+f(val,v==='vm2'?1:0)+(v==='m'?'m²':''):'S/D';
+
+    svg+=`<g class="pa-node ${dimmed?'dimmed':''}" data-p="${p}">
+      <line x1="${info.x}" y1="${info.y}" x2="${info.lx}" y2="${info.ly}" stroke="${isSel?'#0f172a':'#475569'}" stroke-width="${isSel?1.5:1}" stroke-dasharray="${isSel?'none':'2.5 2'}"/>
+      ${isSel?`<circle cx="${info.x}" cy="${info.y}" r="${r+5}" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="3 2"/>`:''}
+      <circle class="pa-ring" cx="${info.x}" cy="${info.y}" r="${r}" fill="${fillCol}" stroke="${isSel?'#0f172a':'#ffffff'}" stroke-width="${isSel?2.6:2}" filter="url(#drop)"/>
+      <text x="${info.x}" y="${info.y+3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff" pointer-events="none">${n}</text>
+      <g transform="translate(${info.lx},${info.ly})" filter="url(#drop)">
+        <rect x="-42" y="-13" width="84" height="26" rx="6" fill="${isSel?'#0f172a':'#ffffff'}" stroke="${isSel?'#8fb3d9':fillCol}" stroke-width="${isSel?1.8:1.4}"/>
+        <text x="0" y="-2" text-anchor="middle" font-size="7.6" font-weight="800" fill="${isSel?'#ffffff':'#0f172a'}">${p}</text>
+        <text x="0" y="8" text-anchor="middle" font-size="7.2" font-weight="700" font-family="JetBrains Mono, monospace" fill="${isSel?'#8fb3d9':'#1f4e79'}">${valStr}</text>
+      </g>
+    </g>`;
+  });
+
+  svg+=`<g transform="translate(${vBox.x+10},${vBox.y+vBox.h-34})">
+    <rect x="0" y="0" width="152" height="26" rx="6" fill="rgba(255,255,255,0.9)" stroke="#cbd5e1" stroke-width="0.8"/>
+    <line x1="8" y1="9" x2="24" y2="9" stroke="#8a3b3b" stroke-width="2"/>
+    <text x="29" y="11.5" font-size="6.8" font-weight="600" fill="#334155">Vía Primaria (E35 / Girón)</text>
+    <line x1="8" y1="19" x2="24" y2="19" stroke="#1f4e79" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="29" y="21.5" font-size="6.8" font-weight="600" fill="#334155">Red Intercantonal</text>
+  </g>`;
+
+  $('azuay-map').innerHTML=svg;
+  $('azuay-map').setAttribute('viewBox',`${vBox.x.toFixed(1)} ${vBox.y.toFixed(1)} ${vBox.w.toFixed(1)} ${vBox.h.toFixed(1)}`);
+
+  document.querySelectorAll('.pa-node').forEach(el=>{
+    const p=el.dataset.p;
+    el.onclick=ev=>{ev.stopPropagation();togglePar(p)};
+    el.onmousemove=ev=>{
+      const sub=F.filter(r=>r.p==p),a=sub.map(r=>r[v]);
+      const tip=$('map-tip');
+      tip.style.display='block';
+      tip.style.left=Math.min(window.innerWidth-215,ev.clientX+14)+'px';
+      tip.style.top=Math.min(window.innerHeight-145,ev.clientY+14)+'px';
+      tip.innerHTML=`
+        <div style="font-weight:800;font-size:13px;color:#fff;margin-bottom:3px">📍 ${p} <span style="font-weight:500;color:#93c5fd">(${PAR_MAP[p].canton})</span></div>
+        <div style="color:#94a3b8;font-size:11px;margin-bottom:5px">Terrenos: <b style="color:#fff">${a.length}</b> · Zona: <b style="color:#fff">${sub.filter(x=>x.ru==='Urbano').length} Urb / ${sub.filter(x=>x.ru==='Rural').length} Rur</b></div>
+        <div>Promedio: <b style="color:#60a5fa">${f(mean(a))}</b></div>
+        <div>Mediana: <b style="color:#34d399">${f(med(a))}</b></div>
+        <div>CV: <b style="color:#fbbf24">${f(sd(a)/mean(a)*100,1)}%</b></div>
+      `;
+    };
+    el.onmouseleave=()=>$('map-tip').style.display='none';
+  });
+}
+
+(function initMapPanZoom(){
+  const svgEl=$('azuay-map');
+  let dragging=false,sx=0,sy=0,svx=0,svy=0;
+  svgEl.addEventListener('mousedown',e=>{
+    if(e.target.closest('.pa-node'))return;
+    dragging=true;sx=e.clientX;sy=e.clientY;svx=vBox.x;svy=vBox.y;
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const rect=svgEl.getBoundingClientRect();
+    const dx=(e.clientX-sx)*(vBox.w/rect.width);
+    const dy=(e.clientY-sy)*(vBox.h/rect.height);
+    setVBox(svx-dx,svy-dy,vBox.w,vBox.h);
+    drawMap(window._F_DISP||filt());
+  });
+  window.addEventListener('mouseup',()=>{dragging=false});
+  svgEl.addEventListener('wheel',e=>{
+    e.preventDefault();
+    stepZoom(e.deltaY<0?1.18:0.85);
+    drawMap(window._F_DISP||filt());
+  },{passive:false});
+})();
+
+/* ==========================================================================
+   ACTUALIZACIÓN PRINCIPAL DE ESTADÍSTICA, HISTOGRAMA Y POLÍGONO DINÁMICO
+   ========================================================================== */
+function renderP1Chips(){
+  $('p1chips').innerHTML=PAR.map(p=>{
+    const on=sel.has(p);
+    return`<span class="chip ${on?'on':''}" data-p="${p}" style="border-color:${on?TC[p]:'var(--line)'};background:${on?TC[p]+'22':'var(--surface)'}">
+      <span class="chip-dot" style="background:${TC[p]}"></span>${p}
+    </span>`;
+  }).join('');
+  document.querySelectorAll('#p1chips .chip').forEach(c=>c.onclick=()=>togglePar(c.dataset.p));
+}
+
+function renderParHist(){
+  const F=window._F_DISP||filt(),v=$('fv').value,ct=chartTheme(),m=$('ph-metric').value,ord=$('ph-order').value;
+  const NAMES={n:'Frecuencia (n)',pct:'Frecuencia relativa (%)',mean:'Promedio',med:'Mediana',sd:'Desviación estándar',cv:'CV (%)',iqr:'IQR'};
+  const calc=a=>m=='n'?a.length:m=='pct'?a.length/F.length*100:m=='mean'?mean(a):m=='med'?med(a):m=='sd'?sd(a):m=='cv'?sd(a)/mean(a)*100:iqr(a);
+  let rows=PAR.map(p=>{const a=F.filter(r=>r.p==p).map(r=>r[v]);return a.length?{p,y:calc(a),n:a.length}:null}).filter(Boolean);
+  if(!rows.length){Plotly.purge('disp-chart');$('ph-note').textContent='Sin datos con los filtros actuales';return;}
+  rows.sort((a,b)=>ord=='az'?a.p.localeCompare(b.p):ord=='asc'?a.y-b.y:b.y-a.y);
+  const units=['n','pct'].includes(m)?'':' · '+LAB[v];
+  const dec=m=='n'?0:(m=='pct'||m=='cv'?1:2);
+  const all=F.map(r=>r[v]);
+  const ref=m=='n'?F.length/PAR.length:m=='pct'?100/PAR.length:calc(all);
+  $('ph-note').textContent=NAMES[m]+units+(sel.size?` · ${sel.size} parroquia(s) resaltada(s)`:' · clic en una barra para aislar la parroquia');
+  const shapes=$('ph-ref').checked?[{type:'line',xref:'paper',x0:0,x1:1,y0:ref,y1:ref,line:{color:'#b5524f',width:1.5,dash:'dash'}}]:[];
+  const ann=$('ph-ref').checked?[{xref:'paper',x:1,y:ref,xanchor:'right',yanchor:'bottom',showarrow:false,font:{size:10,color:ct.text},text:(m=='n'||m=='pct'?'promedio por parroquia: ':'global: ')+f(ref,dec)}]:[];
+  Plotly.react('disp-chart',[{
+    x:rows.map(r=>r.p),y:rows.map(r=>r.y),type:'bar',
+    marker:{color:rows.map(r=>sel.size&&!sel.has(r.p)?TC[r.p]+'44':TC[r.p]),line:{color:rows.map(r=>TC[r.p]),width:1.5}},
+    text:rows.map(r=>f(r.y,dec)),textposition:'outside',cliponaxis:false,
+    customdata:rows.map(r=>r.n),
+    hovertemplate:'%{x}<br>'+NAMES[m]+': %{y:,.'+dec+'f}<br>n = %{customdata}<extra></extra>'
+  }],{
+    bargap:0.06,shapes,annotations:ann,
+    margin:{t:24,l:60,r:14,b:70},
+    font:{color:ct.text},
+    yaxis:{title:NAMES[m],gridcolor:ct.grid},
+    xaxis:{title:'Parroquia',tickfont:{size:10.5}},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot
+  },{responsive:true,displaylogo:false});
+  const gd=$('disp-chart');
+  if(gd.removeAllListeners)gd.removeAllListeners('plotly_click');
+  if(gd.on)gd.on('plotly_click',e=>{const p=e.points[0].x;sel.clear();sel.add(p);upd();});
+}
+
+function renderTerrainListings(rows){
+  const target=$('terrain-list');
+  if(!rows.length){
+    target.innerHTML='<div style="padding:14px;color:var(--muted)">No hay terrenos que coincidan con los filtros ingresados.</div>';
+    return;
+  }
+  let h='<table><tr><th>ID</th><th>Parroquia</th><th>Zona</th><th>Metraje (m²)</th><th>Valor (USD)</th><th>Valor/m²</th><th>Topografía</th><th>Enlace del anuncio</th></tr>';
+  rows.forEach(r=>{
+    h+=`<tr><td>${r._id+1}</td><td>${r.p}</td><td>${r.ru}</td><td>${f(r.m,1)}</td><td>$${f(r.v,0)}</td><td>$${f(r.vm2,2)}</td><td>${r.pl}</td><td><a href="${r.url}" target="_blank" rel="noopener noreferrer">Ver terreno ↗</a></td></tr>`;
+  });
+  target.innerHTML=h+'</table>';
+}
+
+function upd(){
+  const F_raw=filt(),v=$('fv').value,ct=chartTheme();
+  const out1=evalDispOutliers(F_raw);
+  const F=out1.activeExcl.size?F_raw.filter(r=>!out1.activeExcl.has(r._id)):F_raw;
+  window._F_DISP=F;
+  const activePar=sel.size?PAR.filter(p=>sel.has(p)):PAR;
+  renderP1Chips();
+  drawMap(F);
+
+  const sub=F.filter(r=>activePar.includes(r.p));
+  renderTerrainListings(sub);
+  const all=sub.map(r=>r[v]);
+
+  $('badge-par').textContent=sel.size===0?'Todas las parroquias (7)':(sel.size===1?`Parroquia: ${activePar[0]}`:`${sel.size} parroquias seleccionadas`);
+  $('badge-n').textContent=out1.activeExcl.size?`${all.length} reg. (${out1.activeExcl.size} atíp. excluidos)`:`${all.length} registros`;
+  $('dist-subtitle').textContent=sel.size===0?'Vista consolidada (7 parroquias)':(sel.size===1?`Filtro activo: ${activePar[0]} (n=${all.length})`:`Comparativa: ${activePar.join(', ')}`);
+
+  if(!all.length){
+    $('kpis').innerHTML='<div class="kpi"><small>Sin datos</small><b>0 registros</b><span>Ajusta los filtros</span></div>';
+    $('stats').innerHTML='<div style="padding:14px;color:var(--muted)">No hay terrenos que coincidan con la combinación de filtros actual.</div>';
+    Plotly.purge('poly');Plotly.purge('boxplot');$('disp-conclusions').innerHTML='<div style="padding:10px;color:var(--muted)">Sin datos para generar conclusiones.</div>';renderParHist();pivot(F);reg();
+    return;
+  }
+
+  const mVal=mean(all),mdVal=med(all),sdVal=sd(all),varVal=variance(all),rngVal=rng(all),cvVal=sdVal/mVal*100;
+  const kpiItems=[
+    ['Muestra (n)',f(all.length,0),'Terrenos filtrados',''],
+    ['Promedio',f(mVal),LAB[v],''],
+    ['Mediana (Q2)',f(mdVal),'Percentil 50%','accent-emerald'],
+    ['Rango (Máx−Mín)',f(rngVal),`${f(Math.min(...all),0)} a ${f(Math.max(...all),0)}`,''],
+    ['Varianza (s²)',f(varVal,0),'Dispersión cuadrática','accent-sky'],
+    ['Desv. Estándar (s)',f(sdVal),'Dispersión absoluta','accent-sky'],
+    ['Coef. Variación',f(cvVal,1)+'%','Heterogeneidad','accent-amber'],
+    ['Rango IQR',f(iqr(all)),'Q3 − Q1','accent-emerald'],
+    ['Asimetría / Curt.',`${f(skew(all))} / ${f(kurt(all))}`,skew(all)>0?'Sesgo positivo':'Sesgo negativo','accent-amber']
+  ];
+  $('kpis').innerHTML=kpiItems.map(k=>`<div class="kpi ${k[3]}"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+
+  const maxMean=Math.max(...PAR.map(p=>{const a=F.filter(r=>r.p==p).map(r=>r[v]);return a.length?mean(a):0}),1);
+  let t='<table><tr><th>Parroquia</th><th>n (% part.)</th><th>Promedio</th><th>Mediana</th><th>Desv. Est.</th><th>CV %</th><th>IQR</th><th>Asim.</th><th>Mín – Máx</th></tr>';
+  PAR.forEach(p=>{
+    const a=F.filter(r=>r.p==p).map(r=>r[v]);
+    if(!a.length)return;
+    const isSel=sel.has(p),pm=mean(a),pct=(a.length/F.length*100).toFixed(0),bw=Math.round((pm/maxMean)*100);
+    t+=`<tr class="row-click ${isSel?'row-selected':''}" onclick="togglePar('${p}')" title="Clic para seleccionar/deseleccionar ${p}">
+      <td><span style="color:${TC[p]};font-size:1.1em">●</span> ${p}</td>
+      <td>${a.length} <span style="color:var(--muted);font-size:.7rem">(${pct}%)</span></td>
+      <td><div class="bar-wrap"><span>${f(pm)}</span><div class="bar-bg"><div class="bar-fill" style="width:${bw}%;background:${TC[p]}"></div></div></div></td>
+      <td>${f(med(a))}</td>
+      <td>${f(sd(a))}</td>
+      <td>${f(sd(a)/pm*100,1)}%</td>
+      <td>${f(iqr(a))}</td>
+      <td>${f(skew(a))}</td>
+      <td style="color:var(--muted);font-size:.73rem">${f(Math.min(...a),0)} – ${f(Math.max(...a),0)}</td>
+    </tr>`;
+  });
+  $('stats').innerHTML=t+'</table>';
+
+  /* HISTOGRAMA + POLÍGONO DE FRECUENCIA DINÁMICO POR PARROQUIA */
+  const k=+$('k-bins').value;
+  $('k-val').textContent=k;
+  const mn=Math.min(...all),mx=Math.max(...all),w=(mx-mn)/k||1;
+  const mid=[...Array(k)].map((_,i)=>mn+w*(i+0.5));
+  const traces=[];
+
+  if(sel.size===1){
+    const p=activePar[0],c=TC[p];
+    const counts=Array(k).fill(0);
+    all.forEach(x=>counts[Math.min(k-1,Math.floor((x-mn)/w))]++);
+    if(distMode==='both'||distMode==='hist'){
+      traces.push({
+        x:mid,y:counts,width:w*0.92,type:'bar',name:`Histograma (${p})`,
+        marker:{color:c+'38',line:{color:c,width:1.5}},
+        hovertemplate:'Intervalo: %{x:.1f}<br>Frecuencia: %{y}<extra></extra>'
+      });
+    }
+    if(distMode==='both'||distMode==='poly'){
+      traces.push({
+        x:[mn,...mid,mx],y:[0,...counts,0],mode:'lines+markers',name:`Polígono (${p})`,
+        line:{color:c,width:3.2},marker:{size:7,color:ct.paper,line:{color:c,width:2.5}},
+        fill:distMode==='poly'?'tozeroy':'none',fillcolor:c+'22'
+      });
+    }
+  }else{
+    if(distMode==='both'||distMode==='hist'){
+      const totCounts=Array(k).fill(0);
+      all.forEach(x=>totCounts[Math.min(k-1,Math.floor((x-mn)/w))]++);
+      traces.push({
+        x:mid,y:totCounts,width:w*0.94,type:'bar',name:'Histograma Total',
+        marker:{color:'rgba(148,163,184,0.22)',line:{color:'rgba(100,116,139,0.45)',width:1}},
+        hovertemplate:'Marca de clase: %{x:.1f}<br>Total: %{y}<extra></extra>'
+      });
+    }
+    if(distMode==='both'||distMode==='poly'){
+      activePar.forEach(p=>{
+        const a=F.filter(r=>r.p==p).map(r=>r[v]);
+        if(!a.length)return;
+        const c=Array(k).fill(0);
+        a.forEach(x=>c[Math.min(k-1,Math.floor((x-mn)/w))]++);
+        traces.push({
+          x:[mn,...mid,mx],y:[0,...c,0],mode:'lines+markers',name:`Polígono ${p}`,
+          line:{color:TC[p],width:2.6},marker:{size:5.5,color:TC[p]}
+        });
+      });
+    }
+  }
+
+  const shapes=[
+    {type:'line',x0:mVal,x1:mVal,y0:0,y1:1,yref:'paper',line:{color:ct.ink,width:2,dash:'dash'}},
+    {type:'line',x0:mdVal,x1:mdVal,y0:0,y1:1,yref:'paper',line:{color:'#10b981',width:2,dash:'dot'}}
+  ];
+  const annotations=[
+    {x:mVal,y:1.03,yref:'paper',text:`Media: ${f(mVal,0)}`,showarrow:false,font:{size:10.5,color:ct.ink,family:'JetBrains Mono'}},
+    {x:mdVal,y:0.93,yref:'paper',text:`Mediana: ${f(mdVal,0)}`,showarrow:false,font:{size:10.5,color:'#10b981',family:'JetBrains Mono'}}
+  ];
+
+  Plotly.react('poly',traces,{
+    margin:{t:28,l:48,r:14,b:48},
+    barmode:'overlay',
+    font:{color:ct.text},
+    xaxis:{title:{text:LAB[v],font:{size:11.5,color:ct.text}},gridcolor:ct.grid,zeroline:false},
+    yaxis:{title:{text:'Frecuencia Absoluta (n)',font:{size:11.5,color:ct.text}},gridcolor:ct.grid},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    shapes,annotations,
+    legend:{orientation:'h',y:-0.25,font:{size:10.5}}
+  },{responsive:true,displaylogo:false});
+
+  /* BOXPLOT COMPARATIVO */
+  const boxTraces=PAR.map(p=>{
+    const a=F.filter(r=>r.p==p).map(r=>r[v]);
+    if(!a.length)return null;
+    const isSel=sel.size===0||sel.has(p);
+    return{
+      y:a,type:'box',name:p,boxmean:true,
+      marker:{color:TC[p],size:4.5,opacity:isSel?0.9:0.25},
+      line:{width:isSel?2:1},
+      fillcolor:isSel?TC[p]+'33':'#e2e8f044'
+    };
+  }).filter(Boolean);
+
+  Plotly.react('boxplot',boxTraces,{
+    margin:{t:14,l:56,r:12,b:44},
+    font:{color:ct.text},
+    yaxis:{title:{text:LAB[v],font:{size:11,color:ct.text}},gridcolor:ct.grid},
+    xaxis:{tickfont:{size:10.5}},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    showlegend:false
+  },{responsive:true,displaylogo:false});
+
+  /* HISTOGRAMA POR PARROQUIA + CONCLUSIONES (basadas en los estadísticos de esta pestaña) */
+  renderParHist();
+  (()=>{
+    const bx='background:var(--surface-alt);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:13px 15px';
+    const fl=[['fru','Zona'],['fal','Alcantarillado'],['fsb','Servicios'],['fpl','Topografía']].filter(x=>$(x[0]).value).map(x=>x[1]+': '+$(x[0]).value);
+    $('concl-sub').textContent=(sel.size?activePar.join(', '):'Todas las parroquias')+(fl.length?' · '+fl.join(' · '):'')+' · n = '+all.length;
+    const U=LAB[v],n=all.length,I=iqr(all),sk=skew(all),ku=kurt(all);
+    const cls=c=>c>100?'muy alta':c>30?'alta':c>15?'moderada':'baja';
+    const skTxt=sk>1?'fuertemente sesgada a la derecha':sk>0.5?'sesgada a la derecha':sk<-1?'fuertemente sesgada a la izquierda':sk<-0.5?'sesgada a la izquierda':'aproximadamente simétrica';
+    const kuTxt=ku>1?'leptocúrtica (colas pesadas, valores extremos frecuentes)':ku<-1?'platicúrtica (más aplanada)':'de apuntamiento cercano al normal';
+    $('disp-conclusions').innerHTML=`
+      <div style="${bx}">
+        <div style="color:var(--accent);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">1. Tendencia central</div>
+        Para <b>${U}</b> (n = ${n}), el promedio es <b>${f(mVal)}</b> y la mediana (Q2) <b>${f(mdVal)}</b>. ${mVal>mdVal?`La media supera a la mediana en ${f((mVal/mdVal-1)*100,1)}%`:`La media es menor o igual a la mediana`}, ${Math.abs(mVal/mdVal-1)>0.1?'lo que indica que unos pocos valores extremos desplazan el promedio y la mediana representa mejor el caso típico.':'por lo que ambas medidas describen de forma similar el centro de los datos.'}
+      </div>
+      <div style="${bx}">
+        <div style="color:var(--accent);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">2. Dispersión</div>
+        El rango es <b>${f(rngVal)}</b> (${f(Math.min(...all),0)} a ${f(Math.max(...all),0)}), la varianza <b>${f(varVal,0)}</b> y la desviación estándar <b>${f(sdVal)}</b>. El <b>CV = ${f(cvVal,1)}%</b> indica una heterogeneidad ${cls(cvVal)}: la desviación estándar equivale a ${f(sdVal/mVal,2)} veces el promedio. El IQR (<b>${f(I)}</b>) es solo ${f(I/rngVal*100,1)}% del rango, es decir, el 50% central de los datos es mucho más compacto que la amplitud total.
+      </div>
+      <div style="${bx}">
+        <div style="color:var(--accent);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">3. Asimetría y curtosis</div>
+        Con asimetría <b>${f(sk)}</b> y curtosis <b>${f(ku)}</b>, la distribución es ${skTxt} y ${kuTxt}. ${sk>0.5?'La cola larga hacia valores altos coincide con una media mayor que la mediana, por lo que conviene reportar mediana e IQR junto con media y desviación estándar.':'No se observa un sesgo fuerte, por lo que media y desviación estándar son resúmenes adecuados.'}
+      </div>`;
+  })();
+
+  pivot(F);
+  reg();
+  if($('t4').classList.contains('on'))renderCompCharts();
+}
+
+function togglePar(p){
+  sel.has(p)?sel.delete(p):sel.add(p);
+  upd();
+}
+
+/* TABLA DINÁMICA */
+const DIM={p:['Parroquia',r=>r.p],ru:['Zona',r=>r.ru],al:['Alcantarillado',r=>r.al],sb:['Servicios básicos',r=>r.sb],pl:['Topografía',r=>r.pl]};
+function pivot(F){
+  const R=DIM[$('pr').value][1],C=DIM[$('pc').value][1],m=$('pm').value;
+  const rows=[...new Set(F.map(R))].sort(),cols=[...new Set(F.map(C))].sort();
+  const cell=a=>m=='n'?a.length:(a.length?f(mean(a.map(r=>r[m])),1):'–');
+  let t=`<table><tr><th>${DIM[$('pr').value][0]} \\ ${DIM[$('pc').value][0]}</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr>`;
+  rows.forEach(r=>{
+    t+=`<tr><td>${r}</td>${cols.map(c=>`<td>${cell(F.filter(x=>R(x)==r&&C(x)==c))}</td>`).join('')}<td><b>${cell(F.filter(x=>R(x)==r))}</b></td></tr>`;
+  });
+  t+=`<tr><td><b>Total General</b></td>${cols.map(c=>`<td><b>${cell(F.filter(x=>C(x)==c))}</b></td>`).join('')}<td><b>${cell(F)}</b></td></tr></table>`;
+  $('pivot').innerHTML=t;
+}
+
+/* ==========================================================================
+   REGRESIÓN LINEAL SIMPLE Y FUNCIÓN DE COSTO J(θ₀, θ₁)
+   ========================================================================== */
+const ST={};
+function sliders(id,cid,ax,lo,hi){
+  const el=$(id);
+  el.innerHTML=`<span>Inicio ${ax}</span><input type="range" min="0" max="100" value="0" id="${id}a">
+    <span>Fin ${ax}</span><input type="range" min="0" max="100" value="100" id="${id}b">
+    <span>Zoom vertical</span><input type="range" min="10" max="100" value="100" id="${id}c">`;
+  const go=()=>{
+    let a=+$(id+'a').value,b=+$(id+'b').value;
+    if(a>=b-2)b=Math.min(100,a+2);
+    const z=+$(id+'c').value/100,ym=ST[cid].ym;
+    Plotly.relayout(cid,{'xaxis.range':[lo+(hi-lo)*a/100,lo+(hi-lo)*b/100],'yaxis.range':[-ym*z,ym*z]});
+  };
+  ['a','b','c'].forEach(s=>$(id+s).oninput=go);
+}
+
+function reg(){
+  if(!$('t2').classList.contains('on'))return;
+  const ct=chartTheme();
+  const rg=id=>$('r'+id).value;
+  const rbudget=Number(rg('budget')),rminm=Number(rg('minm')),rmaxm=Number(rg('maxm')),rmaxvm2=Number(rg('maxvm2'));
+  const F_base=filt().filter(r=>rsel.has(r.p)&&
+    (!rg('budget')||r.v<=rbudget)&&(!rg('minm')||r.m>=rminm)&&
+    (!rg('maxm')||r.m<=rmaxm)&&(!rg('maxvm2')||r.vm2<=rmaxvm2));
+  const out2=evalRegOutliers(F_base);
+  const F=out2.activeExcl.size?F_base.filter(r=>!out2.activeExcl.has(r._id)):F_base;
+  if(F.length<4){
+    $('rk').innerHTML='<div class="kpi"><small>Muestra insuficiente</small><b>n &lt; 4</b><span>Selecciona más parroquias</span></div>';
+    $('eq-box').innerHTML='Se requieren al menos 4 registros para estimar los parámetros de regresión.';
+    return;
+  }
+  const x=F.map(r=>r.m),y=F.map(r=>r.v),n=F.length,mx=mean(x),my=mean(y);
+  const cov=x.reduce((s,xi,i)=>s+(xi-mx)*(y[i]-my),0)/(n-1),b=cov/sd(x)**2,a=my-b*mx,r=cov/(sd(x)*sd(y));
+  const e=F.map((q,i)=>y[i]-(a+b*x[i])),ym=Math.max(...e.map(Math.abs))*1.1;
+  const mse=e.reduce((s,ei)=>s+ei*ei,0)/n;
+  const rmse=Math.sqrt(mse);
+
+  $('rk').innerHTML=[
+    ['Muestra (n)',n,'Observaciones',''],
+    ['Covarianza (Sxy)',f(cov,0),cov>0?'Relación directa (+)':'Relación inversa (−)',''],
+    ['Pearson (r)',f(r,4),Math.abs(r)>=0.7?'Correlación fuerte':(Math.abs(r)>=0.4?'Correlación moderada':'Correlación débil'),'accent-sky'],
+    ['Determinación (R²)',(r*r*100).toFixed(2)+'%','Varianza explicada','accent-emerald'],
+    ['Pendiente (θ₁ = b)','$'+f(b,2),'USD adicionales / m²',''],
+    ['Intercepto (θ₀ = a)','$'+f(a,0),'Valor base estimado','accent-amber'],
+    ['Error Medio Cuadrático','$'+f(mse,0),'EMC (MSE · USD²)','accent-sky'],
+    ['Raíz EMC (RMSE)','$'+f(rmse,0),'Error cuadrático medio','accent-emerald']
+  ].map(k=>`<div class="kpi ${k[3]}"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+
+  $('eq-box').innerHTML=`
+    <div><b>Ecuación Estimada:</b> Ŷ = ${f(a,2)} ${b>=0?'+':'−'} ${f(Math.abs(b),2)} · Metraje</div>
+    <div><b>EMC (MSE):</b> ${f(mse,0)} USD² &nbsp;|&nbsp; <b>RMSE:</b> $${f(rmse,0)} &nbsp;|&nbsp; <b>R²:</b> ${f(r*r,4)}</div>
+  `;
+
+  const fuerzaR=Math.abs(r)>=0.7?'fuerte':(Math.abs(r)>=0.4?'moderada':'débil');
+  const dirR=r>=0?'positiva (directa)':'negativa (inversa)';
+  $('interp-box').innerHTML=`
+    <div class="info-panel">
+      <b style="color:var(--accent)">1. Covarianza (${f(cov,0)}) y Pearson (r = ${f(r,4)}):</b><br>
+      La covarianza ${cov>=0?'positiva':'negativa'} indica que a medida que aumenta el metraje del terreno, su valor económico tiende a ${cov>=0?'incrementarse':'disminuir'}. El coeficiente <b>r = ${f(r,4)}</b> confirma una asociación lineal <b>${fuerzaR} y ${dirR}</b>.
+    </div>
+    <div class="info-panel">
+      <b style="color:#10b981">2. Ecuación del Modelo y Bondad de Ajuste (R² = ${(r*r*100).toFixed(1)}%):</b><br>
+      Por cada <b>1 m² adicional</b>, el valor del terreno varía en promedio <b>$${f(b,2)} USD</b> (pendiente θ₁), partiendo de un intercepto base de <b>$${f(a,0)} USD</b> (θ₀). El metraje explica el <b>${(r*r*100).toFixed(2)}%</b> de la variabilidad total del precio.
+    </div>
+    <div class="info-panel">
+      <b style="color:#f59e0b">3. Error Medio Cuadrático (EMC) y Residuos:</b><br>
+      El modelo presenta un <b>EMC = ${f(mse,0)} USD²</b> (equivale a un error típico <b>RMSE = $${f(rmse,0)} USD</b>). En las gráficas de residuos se observa mayor dispersión en terrenos extensos o urbanos de alta plusvalía (heterocedasticidad por ubicación).
+    </div>
+  `;
+
+  window._REG_DATA={x,y,n,aOpt:a,bOpt:b,mseOpt:mse,F};
+  initCostSliders();
+
+  const tr0=PAR.filter(p=>rsel.has(p)).map(p=>{
+    const G=F.filter(q=>q.p==p && !out2.outIds.has(q._id));
+    return{x:G.map(q=>q.m),y:G.map(q=>q.v),mode:'markers',name:p,marker:{color:COL[p],size:7.5,line:{color:'#fff',width:1}}};
+  });
+  const outPts=F_base.filter(q=>out2.outIds.has(q._id));
+  if(outPts.length){
+    const isExcluded=out2.activeExcl.size>0;
+    tr0.push({
+      x:outPts.map(q=>q.m),y:outPts.map(q=>q.v),mode:'markers',
+      name:isExcluded?`Atípicos excluidos (${outPts.length})`:`Atípicos detectados (${outPts.length})`,
+      text:outPts.map(q=>`${q.p} (#${q._id+1})`),
+      hovertemplate:'<b>%{text}</b><br>Metraje: %{x:,.1f} m²<br>Valor: $%{y:,.0f}<extra></extra>',
+      marker:{
+        color:isExcluded?'rgba(225,29,72,0.28)':'#e11d48',
+        size:10.5,symbol:'x',
+        line:{color:'#e11d48',width:1.8}
+      }
+    });
+  }
+  const xMin=Math.min(...x),xMax=Math.max(...x);
+  tr0.push({x:[xMin,xMax],y:[a+b*xMin,a+b*xMax],mode:'lines',name:'Recta MCO',line:{color:ct.ink,width:2.5,dash:'dash'}});
+  Plotly.react('c0',tr0,{
+    margin:{t:14,l:64,r:12,b:44},
+    font:{color:ct.text},
+    xaxis:{title:'Metraje (m²)',gridcolor:ct.grid},
+    yaxis:{title:'Valor (USD)',gridcolor:ct.grid},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    legend:{orientation:'h',y:-0.28,font:{size:10}}
+  },{responsive:true,displaylogo:false});
+
+  const mk=(xk,lab,cid,sid)=>{
+    const tr=PAR.filter(p=>rsel.has(p)).map(p=>{
+      const I=F.map((_,i)=>i).filter(i=>F[i].p==p);
+      return{x:I.map(i=>xk(F[i],i,e)),y:I.map(i=>e[i]),mode:'markers',name:p,marker:{color:COL[p],size:7.5,line:{color:'#fff',width:1}}};
+    });
+    const xs=tr.flatMap(t=>t.x),lo=Math.min(...xs),hi=Math.max(...xs),pd=(hi-lo)*0.03;
+    ST[cid]={ym};
+    tr.push({x:[lo-pd,hi+pd],y:[0,0],mode:'lines',line:{color:'#e11d48',dash:'dash',width:1.8},showlegend:false,hoverinfo:'skip'});
+    Plotly.react(cid,tr,{
+      margin:{t:14,l:64,r:12,b:44},
+      font:{color:ct.text},
+      xaxis:{title:lab,range:[lo-pd,hi+pd],gridcolor:ct.grid},
+      yaxis:{title:'Error / Residuo (USD)',range:[-ym,ym],gridcolor:ct.grid},
+      paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+      legend:{orientation:'h',y:-0.28,font:{size:10}}
+    },{responsive:true,displaylogo:false});
+    sliders(sid,cid,lab.split(' ')[0],lo-pd,hi+pd);
+  };
+  mk(q=>q.m,'Metraje (m²)','c1','s1');
+  mk(q=>q.v,'Valor (USD)','c2','s2');
+
+  $('s3').innerHTML=`<span>Giro horizontal</span><input type="range" min="0" max="360" value="45" id="s3a">
+    <span>Elevación</span><input type="range" min="-10" max="90" value="30" id="s3b">
+    <span>Distancia (zoom)</span><input type="range" min="8" max="40" value="22" id="s3c">`;
+  const cam=()=>{
+    const A=$('s3a').value*Math.PI/180,E=$('s3b').value*Math.PI/180,d=$('s3c').value/10;
+    Plotly.relayout('c3',{'scene.camera.eye':{x:d*Math.cos(E)*Math.cos(A),y:d*Math.cos(E)*Math.sin(A),z:d*Math.sin(E)}});
+  };
+  ['a','b','c'].forEach(s=>$('s3'+s).oninput=cam);
+  updateCostCharts();
+  cam();
+
+  const parStats=PAR.filter(p=>rsel.has(p)).map(p=>{
+    const sub=F.filter(q=>q.p==p);
+    return sub.length?{p,n:sub.length,mVm2:mean(sub.map(q=>q.vm2)),mV:mean(sub.map(q=>q.v)),mM:mean(sub.map(q=>q.m))}:null;
+  }).filter(Boolean).sort((a,b)=>b.mVm2-a.mVm2);
+
+  const topP=parStats[0],lowP=parStats[parStats.length-1];
+  const cvM=sd(x)/mean(x)*100,cvV=sd(y)/mean(y)*100;
+
+  $('conclusions-box').innerHTML=`
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 15px">
+      <div style="color:#60a5fa;font-weight:700;margin-bottom:5px">1. Heterogeneidad Territorial y Dispersión</div>
+      Tanto el metraje (<b>CV = ${f(cvM,1)}%</b>) como el valor económico (<b>CV = ${f(cvV,1)}%</b>) exhiben una alta dispersión relativa. Esto demuestra que el mercado de suelos en Cuenca combina lotes urbanos compactos de alto valor unitario con macro-lotes rurales extensos.
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 15px">
+      <div style="color:#34d399;font-weight:700;margin-bottom:5px">2. Impacto de la Ubicación Parroquial</div>
+      ${topP&&lowP?`La parroquia con mayor valor unitario promedio es <b>${topP.p}</b> (<b>$${f(topP.mVm2,2)}/m²</b>), mientras que <b>${lowP.p}</b> registra el menor promedio (<b>$${f(lowP.mVm2,2)}/m²</b>), evidenciando una brecha de <b>${f(topP.mVm2/lowP.mVm2,1)}x</b> impulsada por consolidación urbana y servicios.`:'Selecciona parroquias para comparar brechas territoriales.'}
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 15px">
+      <div style="color:#fbbf24;font-weight:700;margin-bottom:5px">3. Capacidad Predictiva del Modelo Lineal</div>
+      Con <b>r = ${f(r,4)}</b> y <b>R² = ${(r*r*100).toFixed(2)}%</b>, el metraje es un predictor estadísticamente relevante del precio total (+<b>$${f(b,2)}/m²</b>), pero el <b>EMC = ${f(mse,0)} USD²</b> confirma que incorporar variables cualitativas (parroquia, zona urbana/rural y servicios) mejora sustancialmente la precisión valuatoria.
+    </div>
+  `;
+}
+
+function calcCostJ(th0,th1,x,y){
+  const n=x.length;
+  let sumSq=0;
+  for(let i=0;i<n;i++){
+    const err=(th0+th1*x[i])-y[i];
+    sumSq+=err*err;
+  }
+  return {J:sumSq/(2*n), mse:sumSq/n};
+}
+
+function initCostSliders(){
+  const rd=window._REG_DATA;
+  if(!rd)return;
+  const s0=$('th0-sl'),s1=$('th1-sl');
+  const min0=Math.round(rd.aOpt-350000),max0=Math.round(rd.aOpt+350000);
+  const min1=Math.max(-50,Math.round(rd.bOpt-120)),max1=Math.round(rd.bOpt+120);
+  s0.min=min0;s0.max=max0;s0.step=Math.max(100,Math.round((max0-min0)/400));
+  s1.min=min1;s1.max=max1;s1.step=0.5;
+  if(!s0.dataset.init){
+    s0.value=Math.round(rd.aOpt*0.4);
+    s1.value=Math.round(rd.bOpt*1.35);
+    s0.dataset.init='1';
+  }
+  updateCostCharts();
+}
+
+function optTheta(){
+  const rd=window._REG_DATA;
+  if(!rd)return;
+  $('th0-sl').value=rd.aOpt;
+  $('th1-sl').value=rd.bOpt;
+  updateCostCharts();
+}
+
+function updateCostCharts(){
+  const rd=window._REG_DATA,ct=chartTheme();
+  if(!rd)return;
+  const th0=+$('th0-sl').value,th1=+$('th1-sl').value;
+  $('th0-lbl').textContent='$'+f(th0,2);
+  $('th1-lbl').textContent='$'+f(th1,2);
+
+  const cur=calcCostJ(th0,th1,rd.x,rd.y);
+  const opt=calcCostJ(rd.aOpt,rd.bOpt,rd.x,rd.y);
+  const diffPct=opt.J>0?((cur.J-opt.J)/opt.J*100):0;
+
+  $('cost-status').innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+      <div><b>Modelo Candidato Actual:</b> Ŷ = ${f(th0,0)} + ${f(th1,2)}·Metraje</div>
+      <div><b>Error Costo J(θ₀,θ₁):</b> <span style="color:#e11d48;font-weight:800">${f(cur.J,0)}</span> &nbsp;|&nbsp; <b>EMC (MSE):</b> ${f(cur.mse,0)} USD²</div>
+    </div>
+    <div style="margin-top:4px;color:var(--ink-soft)">
+      <b>Mínimo Global MCO:</b> θ₀* = <b>$${f(rd.aOpt,2)}</b>, θ₁* = <b>$${f(rd.bOpt,2)}</b> → <b>J<sub>mín</sub> = ${f(opt.J,0)}</b>
+      (${diffPct<=0.05?'<span style="color:#10b981;font-weight:800">✓ ¡En el mínimo óptimo!</span>':`<span style="color:#f59e0b;font-weight:700">+${f(diffPct,1)}% sobre el mínimo global</span>`})
+    </div>
+  `;
+
+  const bSpan=Math.max(80,Math.abs(rd.bOpt)*1.4);
+  const bGrid=[...Array(55)].map((_,i)=>(rd.bOpt-bSpan)+(2*bSpan*i/54));
+  const jGrid1=bGrid.map(bVal=>calcCostJ(th0,bVal,rd.x,rd.y).J);
+  const minJ1Idx=jGrid1.reduce((best,val,idx,arr)=>val<arr[best]?idx:best,0);
+
+  Plotly.react('cost-curve-th1',[
+    {x:bGrid,y:jGrid1,mode:'lines',name:'Error J(θ₁ | θ₀ fijo)',line:{color:'#2563eb',width:3}},
+    {x:[th1],y:[cur.J],mode:'markers',name:'θ₁ Actual (Slider)',marker:{color:'#e11d48',size:12,line:{color:'#fff',width:2}}},
+    {x:[bGrid[minJ1Idx]],y:[jGrid1[minJ1Idx]],mode:'markers',name:'Mínimo condicional',marker:{color:'#10b981',size:10,symbol:'diamond',line:{color:'#fff',width:2}}}
+  ],{
+    margin:{t:14,l:66,r:14,b:44},
+    font:{color:ct.text},
+    xaxis:{title:'Parámetro Pendiente θ₁ (USD/m²)',gridcolor:ct.grid},
+    yaxis:{title:'Error / Costo J(θ₀, θ₁)',gridcolor:ct.grid},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    legend:{orientation:'h',y:-0.25,font:{size:10.5}}
+  },{responsive:true,displaylogo:false});
+
+  const aSpan=Math.max(250000,Math.abs(rd.aOpt)*1.6);
+  const aGrid=[...Array(55)].map((_,i)=>(rd.aOpt-aSpan)+(2*aSpan*i/54));
+  const jGrid0=aGrid.map(aVal=>calcCostJ(aVal,th1,rd.x,rd.y).J);
+  const minJ0Idx=jGrid0.reduce((best,val,idx,arr)=>val<arr[best]?idx:best,0);
+
+  Plotly.react('cost-curve-th0',[
+    {x:aGrid,y:jGrid0,mode:'lines',name:'Error J(θ₀ | θ₁ fijo)',line:{color:'#7c3aed',width:3}},
+    {x:[th0],y:[cur.J],mode:'markers',name:'θ₀ Actual (Slider)',marker:{color:'#e11d48',size:12,line:{color:'#fff',width:2}}},
+    {x:[aGrid[minJ0Idx]],y:[jGrid0[minJ0Idx]],mode:'markers',name:'Mínimo condicional',marker:{color:'#10b981',size:10,symbol:'diamond',line:{color:'#fff',width:2}}}
+  ],{
+    margin:{t:14,l:66,r:14,b:44},
+    font:{color:ct.text},
+    xaxis:{title:'Parámetro Intercepto θ₀ (USD)',gridcolor:ct.grid},
+    yaxis:{title:'Error / Costo J(θ₀, θ₁)',gridcolor:ct.grid},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    legend:{orientation:'h',y:-0.25,font:{size:10.5}}
+  },{responsive:true,displaylogo:false});
+
+  const xMin=Math.min(...rd.x),xMax=Math.max(...rd.x);
+  Plotly.react('cost-line',[
+    {x:rd.x,y:rd.y,mode:'markers',name:'Datos reales',marker:{color:'#64748b',size:6.5,opacity:0.75}},
+    {x:[xMin,xMax],y:[rd.aOpt+rd.bOpt*xMin,rd.aOpt+rd.bOpt*xMax],mode:'lines',name:'Recta Óptima MCO (θ₀*, θ₁*)',line:{color:'#10b981',width:2.5,dash:'dash'}},
+    {x:[xMin,xMax],y:[th0+th1*xMin,th0+th1*xMax],mode:'lines',name:'Recta Candidata (θ₀, θ₁)',line:{color:'#e11d48',width:3}}
+  ],{
+    margin:{t:14,l:64,r:14,b:44},
+    font:{color:ct.text},
+    xaxis:{title:'Metraje (m²)',gridcolor:ct.grid},
+    yaxis:{title:'Valor (USD)',gridcolor:ct.grid},
+    paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+    legend:{orientation:'h',y:-0.25}
+  },{responsive:true,displaylogo:false});
+
+  const gx3=[...Array(28)].map((_,i)=>(rd.bOpt-bSpan)+(2*bSpan*i/27));
+  const gy3=[...Array(28)].map((_,i)=>(rd.aOpt-aSpan)+(2*aSpan*i/27));
+  const gz3=gy3.map(aVal=>gx3.map(bVal=>calcCostJ(aVal,bVal,rd.x,rd.y).J));
+
+  const eyeCur=document.getElementById('c3')?._fullLayout?.scene?.camera?.eye||{x:1.6,y:1.6,z:0.9};
+  Plotly.react('c3',[
+    {
+      type:'surface',
+      x:gx3,
+      y:gy3,
+      z:gz3,
+      opacity:0.86,
+      colorscale:[[0,'#059669'],[0.25,'#0284c7'],[0.65,'#f59e0b'],[1,'#e11d48']],
+      colorbar:{title:'Costo J',thickness:14,len:0.75},
+      contours:{z:{show:true,usecolormap:true,highlightcolor:'#fff',project:{z:true}}},
+      name:'Superficie J(θ₀, θ₁)',
+      hovertemplate:'θ₁: %{x:.2f}<br>θ₀: %{y:.0f}<br>Costo J: %{z:.0f}<extra></extra>'
+    },
+    {
+      type:'scatter3d',
+      mode:'markers',
+      name:'Mínimo Global (θ₀*, θ₁*)',
+      x:[rd.bOpt],
+      y:[rd.aOpt],
+      z:[opt.J],
+      marker:{size:8,color:'#10b981',symbol:'diamond',line:{color:'#0f172a',width:2}}
+    },
+    {
+      type:'scatter3d',
+      mode:'markers',
+      name:'Punto Actual (θ₀, θ₁)',
+      x:[th1],
+      y:[th0],
+      z:[cur.J],
+      marker:{size:9,color:'#e11d48',line:{color:'#ffffff',width:2}}
+    }
+  ],{
+    margin:{t:10,l:0,r:0,b:10},
+    font:{color:ct.text},
+    scene:{
+      xaxis:{title:'Pendiente θ₁ (USD/m²)'},
+      yaxis:{title:'Intercepto θ₀ (USD)'},
+      zaxis:{title:'Error / Costo J(θ₀, θ₁)'},
+      camera:{eye:eyeCur}
+    },
+    paper_bgcolor:ct.paper,
+    legend:{orientation:'h',y:-0.05}
+  },{responsive:true,displaylogo:false});
+}
+
+$('th0-sl').oninput=updateCostCharts;
+$('th1-sl').oninput=updateCostCharts;
+
+function exportCSV(){
+  const F=filt().filter(r=>sel.size===0||sel.has(r.p));
+  const headers=['Parroquia','Zona','Metraje_m2','Valor_USD','Valor_m2','Alcantarillado','Servicios_Basicos','Topografia'];
+  const rows=F.map(r=>[r.p,r.ru,r.m,r.v,r.vm2,r.al,r.sb,r.pl].join(','));
+  const blob=new Blob(['\uFEFF'+[headers.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='terrenos_cuenca_statistics_hub.csv';
+  a.click();
+}
+
+function enterDash(tabId){
+  $('cover').classList.add('hide');
+  const btn=document.querySelector(`.hub-tabs button[data-t="${tabId}"]`);
+  if(btn)btn.click();
+}
+
+Object.entries(DIM).forEach(([k,v])=>{
+  $('pr').add(new Option(v[0],k));
+  $('pc').add(new Option(v[0],k));
+});
+$('pr').value='p';$('pc').value='ru';
+
+['fv','fru','fal','fsb','fpl','pr','pc','pm'].forEach(i=>$(i).onchange=upd);
+['fbudget','fminm','fmaxm','fmaxvm2'].forEach(i=>$(i).oninput=upd);
+['rbudget','rminm','rmaxm','rmaxvm2'].forEach(i=>$(i).oninput=reg);
+['out1-method','out1-excl'].forEach(i=>{if($(i))$(i).onchange=upd});
+['out2-method','out2-excl'].forEach(i=>{if($(i))$(i).onchange=reg});
+$('k-bins').oninput=upd;
+['ph-metric','ph-order','ph-ref'].forEach(id=>$(id).onchange=renderParHist);
+
+document.querySelectorAll('#dist-mode button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#dist-mode button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  distMode=b.dataset.m;
+  upd();
+});
+
+document.querySelectorAll('#map-theme-btns button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#map-theme-btns button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  mapTheme=b.dataset.theme;
+  drawMap(window._F_DISP||filt());
+});
+
+function syncRChips(){
+  $('rchips').innerHTML=PAR.map(p=>{
+    const on=rsel.has(p);
+    return`<span class="chip ${on?'on':''}" data-p="${p}" style="border-color:${on?COL[p]:'var(--line)'};background:${on?COL[p]+'22':'var(--surface)'}">
+      <span class="chip-dot" style="background:${COL[p]}"></span>${p}
+    </span>`;
+  }).join('');
+  document.querySelectorAll('#rchips .chip').forEach(c=>c.onclick=()=>{
+    const p=c.dataset.p;
+    rsel.has(p)?rsel.delete(p):rsel.add(p);
+    syncRChips();
+    reg();
+  });
+}
+syncRChips();
+
+document.querySelectorAll('.hub-tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.hub-tabs button,.tab').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');
+  $(b.dataset.t).classList.add('on');
+  if(b.dataset.t=='t2'){
+    reg();
+    setTimeout(()=>{['c0','c1','c2','c3','cost-line','cost-curve-th1','cost-curve-th0'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},80);
+  }else if(b.dataset.t=='t1'){
+    setTimeout(()=>{['poly','boxplot','disp-chart'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},80);
+  }else if(b.dataset.t=='t4'){
+    renderCompCharts();
+    setTimeout(()=>{['pie-parroquia','donut-zona','pie-alc','pie-sb','donut-topo','sunburst-chart','comp-multi-chart'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},80);
+  }
+});
+
+/* ==========================================================================
+   APARTADO DE GRÁFICOS DE PASTEL, DONA, SUNBURST Y COMPOSICIÓN
+   ========================================================================== */
+let compMultiMode='stack';
+PAR.forEach(p=>$('pie-par').add(new Option(p,p)));
+
+document.querySelectorAll('#comp-sub-mode button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#comp-sub-mode button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  compMultiMode=b.dataset.cm;
+  renderCompCharts();
+});
+
+function renderCompCharts(){
+  const ct=chartTheme();
+  const pFilter=$('pie-par').value;
+  const metric=$('pie-metric').value;
+  const F=filt().filter(r=>(!pFilter||r.p===pFilter)&&(sel.size===0||sel.has(r.p)));
+
+  const agg=arr=>metric==='n'?arr.length:arr.reduce((s,r)=>s+r[metric],0);
+  const unit=metric==='n'?'predios':(metric==='v'?'USD':'m²');
+
+  $('comp-badges').innerHTML=`
+    <span class="hub-chip-stat">Muestra: <b>${F.length}</b> terrenos</span>
+    <span class="hub-chip-stat">Total ponderado: <b>${metric==='v'?'$':''}${f(agg(F),0)} ${metric!=='v'?unit:''}</b></span>
+  `;
+
+  if(!F.length)return;
+
+  const pieLayout=(extra={})=>({
+    margin:{t:18,l:18,r:18,b:36},
+    font:{color:ct.text,family:'Plus Jakarta Sans, sans-serif'},
+    paper_bgcolor:ct.paper,
+    legend:{orientation:'h',y:-0.12,font:{size:11}},
+    ...extra
+  });
+
+  // 1. Pastel por Parroquia
+  const pLabels=PAR.filter(p=>F.some(r=>r.p===p));
+  const pVals=pLabels.map(p=>agg(F.filter(r=>r.p===p)));
+  Plotly.react('pie-parroquia',[{
+    type:'pie',labels:pLabels,values:pVals,
+    marker:{colors:pLabels.map(p=>COL[p]),line:{color:ct.paper,width:2}},
+    textinfo:'label+percent',textposition:'inside',insidetextorientation:'radial',
+    pull:pLabels.map((_,i)=>i===0?0.04:0),
+    hovertemplate:'<b>%{label}</b><br>Participación: %{percent}<br>Valor: %{value:,.0f} '+unit+'<extra></extra>'
+  }],pieLayout(),{responsive:true,displaylogo:false});
+
+  // 2. Dona Urbano vs Rural
+  const zLabels=['Urbano','Rural'];
+  const zVals=zLabels.map(z=>agg(F.filter(r=>r.ru===z)));
+  Plotly.react('donut-zona',[{
+    type:'pie',hole:0.55,labels:zLabels,values:zVals,
+    marker:{colors:['#2563eb','#10b981'],line:{color:ct.paper,width:2.5}},
+    textinfo:'label+percent',
+    hovertemplate:'<b>Zona %{label}</b><br>Proporción: %{percent}<br>Total: %{value:,.0f} '+unit+'<extra></extra>'
+  }],pieLayout({
+    annotations:[{text:`<b>${F.length}</b><br><span style="font-size:11px">Predios</span>`,x:0.5,y:0.5,font:{size:15,color:ct.ink},showarrow:false}]
+  }),{responsive:true,displaylogo:false});
+
+  // 3. Pastel Alcantarillado
+  const ynLabels=['Si','No'];
+  Plotly.react('pie-alc',[{
+    type:'pie',labels:['Con Alcantarillado','Sin Alcantarillado'],
+    values:ynLabels.map(v=>agg(F.filter(r=>r.al===v))),
+    marker:{colors:['#0ea5e9','#f59e0b'],line:{color:ct.paper,width:2}},
+    textinfo:'percent+value',
+    hovertemplate:'<b>%{label}</b><br>%{percent} (%{value:,.0f} '+unit+')<extra></extra>'
+  }],pieLayout(),{responsive:true,displaylogo:false});
+
+  // 4. Pastel Servicios Básicos
+  Plotly.react('pie-sb',[{
+    type:'pie',labels:['Con Servicios Básicos','Sin Servicios Básicos'],
+    values:ynLabels.map(v=>agg(F.filter(r=>r.sb===v))),
+    marker:{colors:['#10b981','#e11d48'],line:{color:ct.paper,width:2}},
+    textinfo:'percent+value',
+    hovertemplate:'<b>%{label}</b><br>%{percent} (%{value:,.0f} '+unit+')<extra></extra>'
+  }],pieLayout(),{responsive:true,displaylogo:false});
+
+  // 5. Dona Topografía
+  Plotly.react('donut-topo',[{
+    type:'pie',hole:0.5,labels:['Terreno Plano','Terreno Irregular'],
+    values:['Plano','Irregular'].map(v=>agg(F.filter(r=>r.pl===v))),
+    marker:{colors:['#7c3aed','#0284c7'],line:{color:ct.paper,width:2}},
+    textinfo:'percent+label',
+    hovertemplate:'<b>%{label}</b><br>%{percent} (%{value:,.0f} '+unit+')<extra></extra>'
+  }],pieLayout(),{responsive:true,displaylogo:false});
+
+  // 6. Sunburst Jerárquico (Parroquia -> Zona -> Topografía)
+  const ids=['Total'],labels=['Total Muestra'],parents=[''],values=[agg(F)],colors=[ct.plot];
+  pLabels.forEach(p=>{
+    const subP=F.filter(r=>r.p===p);
+    ids.push(p);labels.push(p);parents.push('Total');values.push(agg(subP));colors.push(COL[p]);
+    ['Urbano','Rural'].forEach(z=>{
+      const subZ=subP.filter(r=>r.ru===z);
+      if(!subZ.length)return;
+      const zid=`${p}-${z}`;
+      ids.push(zid);labels.push(z);parents.push(p);values.push(agg(subZ));colors.push(z==='Urbano'?'#3b82f6':'#10b981');
+      ['Plano','Irregular'].forEach(pl=>{
+        const subPl=subZ.filter(r=>r.pl===pl);
+        if(!subPl.length)return;
+        ids.push(`${zid}-${pl}`);labels.push(pl);parents.push(zid);values.push(agg(subPl));colors.push(pl==='Plano'?'#8b5cf6':'#f59e0b');
+      });
+    });
+  });
+
+  Plotly.react('sunburst-chart',[{
+    type:'sunburst',ids,labels,parents,values,branchvalues:'total',
+    marker:{colors,line:{color:ct.paper,width:1.5}},
+    hovertemplate:'<b>%{label}</b><br>Total: %{value:,.0f} '+unit+'<br>%{percentParent:.1%} del nivel superior<extra></extra>'
+  }],{
+    margin:{t:10,l:10,r:10,b:10},
+    font:{color:ct.text,family:'Plus Jakarta Sans, sans-serif'},
+    paper_bgcolor:ct.paper
+  },{responsive:true,displaylogo:false});
+
+  // 7. Barras Apiladas 100% o Gráfico Radar
+  if(compMultiMode==='stack'){
+    const pct=(p,fn)=>{
+      const sub=F.filter(r=>r.p===p);
+      return sub.length?(sub.filter(fn).length/sub.length*100):0;
+    };
+    Plotly.react('comp-multi-chart',[
+      {x:pLabels,y:pLabels.map(p=>pct(p,r=>r.ru==='Urbano')),name:'Urbano (%)',type:'bar',marker:{color:'#2563eb'}},
+      {x:pLabels,y:pLabels.map(p=>pct(p,r=>r.ru==='Rural')),name:'Rural (%)',type:'bar',marker:{color:'#10b981'}}
+    ],{
+      barmode:'stack',
+      margin:{t:18,l:48,r:14,b:46},
+      font:{color:ct.text},
+      yaxis:{title:'Composición (%)',range:[0,100],gridcolor:ct.grid},
+      xaxis:{tickfont:{size:11}},
+      paper_bgcolor:ct.paper,plot_bgcolor:ct.plot,
+      legend:{orientation:'h',y:-0.2}
+    },{responsive:true,displaylogo:false});
+  }else{
+    const maxVm2=Math.max(...pLabels.map(p=>mean(F.filter(r=>r.p===p).map(r=>r.vm2))),1);
+    const maxM=Math.max(...pLabels.map(p=>mean(F.filter(r=>r.p===p).map(r=>r.m))),1);
+    const maxV=Math.max(...pLabels.map(p=>mean(F.filter(r=>r.p===p).map(r=>r.v))),1);
+    const radarTraces=pLabels.slice(0,5).map(p=>{
+      const sub=F.filter(r=>r.p===p);
+      const rVals=[
+        mean(sub.map(r=>r.vm2))/maxVm2*100,
+        mean(sub.map(r=>r.m))/maxM*100,
+        mean(sub.map(r=>r.v))/maxV*100,
+        sub.filter(r=>r.al==='Si').length/sub.length*100,
+        sub.filter(r=>r.sb==='Si').length/sub.length*100,
+        sub.filter(r=>r.pl==='Plano').length/sub.length*100
+      ];
+      return{
+        type:'scatterpolar',r:[...rVals,rVals[0]],
+        theta:['Valor/m²','Metraje','Precio Total','Alcantarillado %','Serv. Básicos %','Terreno Plano %','Valor/m²'],
+        fill:'toself',name:p,line:{color:COL[p],width:2},fillcolor:COL[p]+'22'
+      };
+    });
+    Plotly.react('comp-multi-chart',radarTraces,{
+      margin:{t:28,l:45,r:45,b:34},
+      font:{color:ct.text,size:10.5},
+      polar:{bgcolor:ct.plot,radialaxis:{visible:true,range:[0,100],gridcolor:ct.grid}},
+      paper_bgcolor:ct.paper,
+      legend:{orientation:'h',y:-0.15,font:{size:10}}
+    },{responsive:true,displaylogo:false});
+  }
+}
+
+/* ==========================================================================
+   GLOSARIO DE CONCEPTOS ESTADÍSTICOS
+   ========================================================================== */
+const CONCEPTS=[
+  {cat:'Tendencia Central',sym:'x̄ / μ',title:'Media Aritmética (Promedio)',formula:'x̄ = (1 / n) · Σ xᵢ',
+   def:'Valor esperado que resulta de sumar todas las observaciones de la muestra y dividirlas entre el número total de registros (n). Es el centro de gravedad de los datos, pero es sensible a valores extremos.',
+   app:'Indica el precio promedio o metraje medio de los terrenos en una parroquia. En parroquias con macro-lotes (ej. San Joaquín o Tarqui), la media suele ser mayor que la mediana.'},
+  {cat:'Tendencia Central',sym:'Me / Q₂',title:'Mediana (Percentil 50%)',formula:'Me = x₍ₙ₊₁₎/₂  (si n es impar)',
+   def:'Valor central que divide al conjunto de datos ordenado en dos mitades iguales (50% por debajo y 50% por encima). Es una medida robusta frente a valores atípicos (outliers).',
+   app:'Representa el precio o área típica de un terreno estándar en la parroquia sin que se distorsione por propiedades millonarias o haciendas muy extensas.'},
+  {cat:'Dispersión',sym:'R',title:'Rango Estadístico',formula:'R = Xₘₐₓ − Xₘᵢₙ',
+   def:'Diferencia absoluta entre el valor máximo y el valor mínimo observados en la muestra. Mide la amplitud total de variación de los datos.',
+   app:'Muestra la brecha entre el terreno más económico/pequeño y el más costoso/extenso dentro del filtro seleccionado.'},
+  {cat:'Dispersión',sym:'s²',title:'Varianza Muestral',formula:'s² = [ 1 / (n − 1) ] · Σ (xᵢ − x̄)²',
+   def:'Promedio de las desviaciones al cuadrado respecto a la media muestral (con corrección de Bessel n−1). Penaliza fuertemente los datos alejados del promedio y se expresa en unidades cuadradas.',
+   app:'Cuantifica la variabilidad cuadrática de los precios (USD²) o superficies (m⁴) en el mercado inmobiliario.'},
+  {cat:'Dispersión',sym:'s / σ',title:'Desviación Estándar',formula:'s = √s² = √[ Σ (xᵢ − x̄)² / (n − 1) ]',
+   def:'Raíz cuadrada positiva de la varianza. Mide cuánto se dispersan en promedio los datos alrededor de la media, expresada en las mismas unidades originales de la variable.',
+   app:'Indica cuántos dólares (USD) o metros cuadrados (m²) suelen alejarse los terrenos respecto al promedio parroquial.'},
+  {cat:'Dispersión',sym:'CV %',title:'Coeficiente de Variación',formula:'CV = (s / x̄) · 100%',
+   def:'Medida adimensional de dispersión relativa que relaciona la desviación estándar con la media. Permite comparar la heterogeneidad entre variables con distintas unidades (ej. m² vs. USD).',
+   app:'Un CV > 100% indica alta heterogeneidad de suelos (convivencia de lotes residenciales pequeños y terrenos rurales extensos).'},
+  {cat:'Dispersión',sym:'IQR',title:'Rango Intercuartílico',formula:'IQR = Q₃ − Q₁',
+   def:'Diferencia entre el tercer cuartil (percentil 75%) y el primer cuartil (percentil 25%). Contiene el 50% central de las observaciones y define la caja del gráfico Boxplot.',
+   app:'Permite evaluar la dispersión del segmento medio del mercado inmobiliario eliminando el efecto del 25% más barato y del 25% más caro.'},
+  {cat:'Forma',sym:'g₁',title:'Coeficiente de Asimetría (Skewness)',formula:'g₁ = [n / ((n−1)(n−2))] · Σ ((xᵢ − x̄)/s)³',
+   def:'Mide el grado de simetría de la distribución respecto a su media. Si g₁ > 0 existe sesgo positivo (cola larga hacia la derecha); si g₁ < 0 existe sesgo negativo.',
+   app:'En bienes raíces casi siempre g₁ > 0, evidenciando muchos terrenos de precio accesible y unos pocos predios de altísimo valor.'},
+  {cat:'Forma',sym:'g₂',title:'Curtosis (Apuntamiento)',formula:'g₂ = [n(n+1)/((n−1)(n−2)(n−3))]·Σ((xᵢ−x̄)/s)⁴ − 3(n−1)²/((n−2)(n−3))',
+   def:'Evalúa la concentración de datos alrededor de la media y el peso de las colas frente a una distribución normal (g₂ = 0). Valores g₂ > 0 indican distribución leptocúrtica (colas pesadas).',
+   app:'Valores altos de curtosis alertan sobre la presencia de valores atípicos extremos (terrenos excepcionales en precio o extensión).'},
+  {cat:'Forma',sym:'fᵢ / hᵢ',title:'Histograma y Polígono de Frecuencia',formula:'w = (Xₘₐₓ − Xₘᵢₙ) / k',
+   def:'El histograma agrupa los datos continuos en k intervalos de ancho w mediante barras contiguas; el polígono une los puntos medios (marcas de clase) de cada intervalo para visualizar la forma de la distribución.',
+   app:'Facilita comparar visualmente cómo se concentran los precios o metrajes al seleccionar una o varias parroquias en el mapa.'},
+  {cat:'Regresión y Costo',sym:'Sₓᵧ',title:'Covarianza Muestral',formula:'Sₓᵧ = [ 1 / (n − 1) ] · Σ (xᵢ − x̄)(yᵢ − ȳ)',
+   def:'Mide la dirección de la relación lineal conjunta entre dos variables X e Y. Si Sₓᵧ > 0 ambas variables crecen juntas; si Sₓᵧ < 0 una crece mientras la otra decrece.',
+   app:'Confirma si a mayor metraje (X) corresponde un mayor valor comercial (Y) en las parroquias seleccionadas.'},
+  {cat:'Regresión y Costo',sym:'r',title:'Coeficiente de Correlación de Pearson',formula:'r = Sₓᵧ / (sₓ · sᵧ)  ∈ [−1, 1]',
+   def:'Medida estandarizada de la fuerza y sentido de la asociación lineal entre X e Y. Valores cercanos a +1 indican correlación lineal positiva fuerte; cercanos a 0 indican ausencia de relación lineal.',
+   app:'Cuantifica qué tan linealmente proporcional es el precio del terreno respecto a su superficie en m².'},
+  {cat:'Regresión y Costo',sym:'Ŷ = θ₀ + θ₁X',title:'Regresión Lineal Simple (MCO)',formula:'θ₁ = Sₓᵧ / sₓ²   |   θ₀ = ȳ − θ₁·x̄',
+   def:'Método de Mínimos Cuadrados Ordinarios (MCO) que encuentra la recta óptima que mejor ajusta la relación entre la variable explicativa X y la respuesta Y. θ₀ es el intercepto y θ₁ es la pendiente.',
+   app:'θ₁ estima cuánto aumenta el precio del terreno (en USD) por cada metro cuadrado adicional, mientras θ₀ representa el valor base.'},
+  {cat:'Regresión y Costo',sym:'R²',title:'Coeficiente de Determinación',formula:'R² = r² = 1 − (Σ eᵢ² / Σ (yᵢ − ȳ)²)',
+   def:'Proporción de la varianza total de la variable respuesta Y que es explicada por el modelo lineal a partir de X. Oscila entre 0 (0%) y 1 (100%).',
+   app:'Indica qué porcentaje de la variación en el precio de los terrenos se explica únicamente por su metraje.'},
+  {cat:'Regresión y Costo',sym:'EMC / MSE',title:'Error Medio Cuadrático y Residuos',formula:'eᵢ = yᵢ − ŷᵢ   |   EMC = (1 / n) · Σ (yᵢ − ŷᵢ)²',
+   def:'El residuo (eᵢ) es la diferencia entre el valor real observado y el predicho por el modelo. El EMC (MSE) es el promedio de esos errores al cuadrado, y su raíz (RMSE) mide el error típico en unidades originales.',
+   app:'Evalúa la precisión predictiva del modelo: un EMC bajo indica estimaciones cercanas al valor real de mercado.'},
+  {cat:'Regresión y Costo',sym:'J(θ₀, θ₁)',title:'Función de Costo (Superficie Convexa)',formula:'J(θ₀, θ₁) = (1 / 2n) · Σ (θ₀ + θ₁·xᵢ − yᵢ)²',
+   def:'Función objetivo que mide el error cuadrático medio en función de cualquier par de parámetros candidatos (θ₀, θ₁). Geométricamente forma un paraboloide convexo cuyo único mínimo global coincide con la solución MCO.',
+   app:'Permite simular manualmente distintos valores de intercepto (θ₀) y pendiente (θ₁) mediante sliders y observar en 2D y 3D cómo converge al mínimo error.'}
+];
+
+let glosCat='Todas';
+function renderGlossary(){
+  const q=norm($('glos-q').value.trim());
+  const list=CONCEPTS.filter(c=>{
+    const okCat=glosCat==='Todas'||c.cat===glosCat;
+    const okQ=!q||norm(c.title).includes(q)||norm(c.def).includes(q)||norm(c.app).includes(q)||norm(c.sym).includes(q);
+    return okCat&&okQ;
+  });
+  if(!list.length){
+    $('glos-grid').innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">No se encontraron conceptos estadísticos que coincidan con tu búsqueda.</div>';
+    return;
+  }
+  $('glos-grid').innerHTML=list.map(c=>`
+    <article class="g-card">
+      <div class="g-head">
+        <span class="g-cat">${c.cat}</span>
+        <span class="g-sym">${c.sym}</span>
+      </div>
+      <h4 class="g-title">${c.title}</h4>
+      <div class="g-formula">${c.formula}</div>
+      <p class="g-def">${c.def}</p>
+      <div class="g-app"><b>Aplicación en Cuenca:</b> ${c.app}</div>
+    </article>
+  `).join('');
+}
+
+$('glos-q').oninput=renderGlossary;
+document.querySelectorAll('#glos-cats button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#glos-cats button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  glosCat=b.dataset.cat;
+  renderGlossary();
+});
+renderGlossary();
+
+upd();
+</script>
+</body>
+</html>
